@@ -28,6 +28,101 @@ input,select,textarea{border:1px solid #dce2ed;border-radius:6px;padding:10px 11
 @media(max-width:900px){.workspace-grid{grid-template-columns:1fr}.tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule{grid-template-columns:repeat(5,minmax(105px,1fr));overflow-x:auto}}
 @media(max-width:520px){.tile-grid{grid-template-columns:1fr}}
 
+
+/* Визуальная система, вдохновлённая структурой кабинета ФГИС «Моя школа» */
+:root{--blue:#2768b7;--nav:#fff;--nav2:#f6f8fb;--bg:#f4f6f9;--txt:#303b4b;--muted:#7d8794;--line:#e6eaf0}
+body{font-family:Arial,"Segoe UI",sans-serif;background:#f4f6f9;color:#344054}
+.top{height:64px;background:#fff;color:#38465a;padding:0 28px;gap:34px;border-bottom:1px solid #e6eaf0;box-shadow:none;position:sticky;top:0;z-index:5}
+.logo{font-size:21px;color:#245d9f;letter-spacing:-.7px}.logo span{background:#eaf2fb;color:#245d9f;border-radius:3px}
+.topnav{gap:26px}.topnav span{font-size:13px;color:#526174;font-weight:500}.topnav span:before{display:none}.top-actions{margin-left:auto;display:flex;align-items:center;gap:14px;position:relative}.top-icon{background:transparent;color:#607086;padding:7px;font-size:19px;position:relative}.top-icon i{position:absolute;width:6px;height:6px;border-radius:50%;background:#e65d72;right:5px;top:5px}.top-search{background:#f4f6f9;color:#6b7788;padding:8px 13px;font-weight:500}.profile-chip{background:#fff;color:#526174;display:flex;align-items:center;gap:8px;padding:5px 8px;font-weight:500}.avatar-mini{width:29px;height:29px;border-radius:50%;background:#e8eff8;color:#2c609e;display:grid;place-items:center;font-weight:700}.profile-menu{position:absolute;right:0;top:48px;width:220px;background:#fff;border:1px solid #e3e8ef;border-radius:8px;box-shadow:0 8px 24px #172b4d20;padding:12px;z-index:8}.profile-menu b{display:block;padding:8px 9px;color:#344054}.profile-menu button{display:block;width:100%;text-align:left;background:#fff;color:#526174;font-weight:500}
+.shell{grid-template-columns:252px minmax(420px,1fr) 286px;min-height:calc(100vh - 64px)}.shell>aside:first-child{background:#fff;border-right:1px solid #e5e9ef;color:#536174;padding:18px 14px}.aside-title{color:#8c98a8;font-size:10px;letter-spacing:1px;margin:19px 12px 8px}.nav{color:#526174;height:40px;border-radius:5px;font-weight:500;font-size:13px}.nav:hover,.nav.active{background:#eaf2fc;color:#2165ad}.nav .ico{width:25px;color:#6382a6}.nav-separator{background:#edf0f4}
+main{max-width:none;padding:26px 26px 30px}.heading h1{font-size:23px;font-weight:600;color:#344054}.heading h1:before{display:none}.crumb{font-size:11px;color:#8a96a5;margin-bottom:8px}.sub{font-size:12px}.card,.panel,.widget{border-radius:7px;border-color:#e4e9f0;box-shadow:0 1px 2px #1a2a4b08}.card{padding:17px}.metric{font-size:26px;color:#2768b7}.panel{padding:18px}.panel h2,.widget-title{font-size:14px;color:#3e4b5e}.notice{background:#f6f9fd;border-color:#e3ebf5;border-left-color:#6b9bd2;color:#64758c}.primary{background:#2768b7;border-radius:5px;box-shadow:none}.soft{background:#edf3fa;color:#2868aa;border-radius:5px}.rightRail{background:#f8fafc;border-left:1px solid #e5e9ef;padding:21px 15px}.rail-card{border-radius:7px;border-color:#e4e9f0}.rail-head{color:#46566b}.authbg{background:#eef3f8}.authlogo{color:#245d9f}.authlogo span{color:#e15e78}.class-panel{padding-bottom:0}.class-tabs{display:flex;gap:4px;border-bottom:1px solid #e7ebf1;overflow-x:auto}.class-tab{background:transparent;color:#6b7788;border-radius:0;padding:12px 14px;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}.class-tab.active,.class-tab:hover{color:#2768b7;border-bottom-color:#2768b7;background:transparent}.class-summary{display:flex;gap:42px;padding:17px 4px}.class-summary div{display:flex;flex-direction:column;gap:5px}.class-summary span{font-size:11px;color:#8994a3}.class-summary b{font-size:14px;color:#3c4a5d}.class-summary b:empty:after{content:'—'}
+@media(max-width:1120px){.shell{grid-template-columns:230px minmax(0,1fr)}.rightRail{display:none}.topnav{gap:14px}}
+@media(max-width:760px){.top{height:56px;padding:0 12px}.topnav{display:none}.top-search span{display:none}.shell>aside:first-child{background:#fff}.shell{min-height:calc(100vh - 56px)}main{padding:17px 12px}.class-summary{gap:18px;flex-wrap:wrap}}
+
+
+/* Light, calmer school-portal layout */
+:root{--bg:#f7f9fc;--nav:#ffffff;--nav2:#f3f6fb;--txt:#263449;--muted:#7b8798;--line:#e7ebf2}
+body{background:#f6f8fb;color:#263449}
+.top{height:56px;background:#fff;color:#263449;border-bottom:1px solid #e8edf4;box-shadow:0 1px 4px #24364b08;padding:0 24px}
+.logo{color:#2463b5;font-size:19px}.logo span{background:#eaf2ff;color:#2463b5}
+.topnav span{color:#56657a;font-weight:500}.topnav span:before{color:#6e8fbd}
+.top-actions .top-icon{color:#66758a}.top-search{background:#f4f7fb;color:#66758a}
+.shell{grid-template-columns:258px minmax(420px,1fr) 278px;min-height:calc(100vh - 56px)}
+.shell>aside:first-child{background:#fff;color:#506078;border-right:1px solid #e8edf4;padding:22px 14px}
+.aside-title{color:#96a1b1;letter-spacing:1px}.nav{color:#5d6b80;font-weight:500;border-radius:7px}.nav:hover,.nav.active{background:#eaf2ff;color:#2163b7}.nav .ico{color:#6d85a8}
+.nav-separator{background:#edf0f5}
+main{padding:27px 24px 24px;max-width:1260px}
+.heading h1{font-size:23px;color:#243247}.sub{color:#8290a3}
+.card,.panel,.widget{border-color:#e8edf3;box-shadow:0 2px 8px #253b5a08;border-radius:11px}
+.card{padding:18px}.panel{padding:20px}.metric{color:#2c6fc3}
+.rightRail{background:#f9fbfd;border-left:1px solid #e8edf4;padding:20px 16px}
+.rail-card{border-color:#e8edf3;border-radius:11px;box-shadow:0 2px 8px #253b5a06}
+.rail-date{background:#edf5ff;color:#42648c;border-radius:10px}.rail-date strong{color:#2866ad}
+.help-widget{padding:16px;border:1px solid #dfeaf7;border-radius:12px;background:linear-gradient(145deg,#f1f7ff,#fff);margin-top:14px;box-shadow:0 3px 10px #315b8b0a}
+.help-top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.help-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:#e1efff;color:#2868b5;font-size:27px;border:1px solid #d3e5fb}
+.help-title{font-size:14px;font-weight:700;color:#2d496b;line-height:1.35}
+.help-copy{font-size:12px;color:#718096;line-height:1.5;margin:0 0 13px}
+.help-button{width:100%;background:#e6f0ff;color:#2866ad;border-radius:7px;padding:10px;font-size:12px}
+@media(max-width:1120px){.shell{grid-template-columns:230px minmax(0,1fr)}}
+@media(max-width:760px){.top{height:50px;padding:0 12px}.shell{min-height:calc(100vh - 50px)}.shell>aside:first-child{border-right:0;border-bottom:1px solid #e8edf4}.shell>aside:first-child .nav{background:transparent}.shell>aside:first-child .nav.active{background:#eaf2ff}.rightRail{display:block;border:0;padding:0 12px 16px;background:#f6f8fb}.help-widget{margin-top:0}.cards{gap:9px}main{padding:18px 12px}}
+
+/* Журнал поведения */
+.journal-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.journal-toolbar .field{margin:0;min-width:150px;flex:1}
+.journal-toolbar input,.journal-toolbar select{width:100%}
+.grade-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grade-form .field{margin:0}.grade-form .wide{grid-column:1/-1}
+.grade-table td,.grade-table th{white-space:nowrap}
+.mark{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:8px;background:#eaf2ff;color:#1459b8;font-weight:800}
+.mark.mark-2{background:#fff0ee;color:#b43c35}
+.mark.mark-3{background:#fff6e5;color:#95600b}
+.mark.mark-4{background:#edf7ef;color:#287a43}
+.mark.mark-5{background:#e8f5ed;color:#176b3b}
+.journal-empty{padding:26px;text-align:center;color:#8390a4}
+@media(max-width:700px){.grade-form{grid-template-columns:1fr}.grade-form .wide{grid-column:auto}.journal-toolbar .field{min-width:100%}}
+
+
+.behavior-journal-wrap{width:100%;overflow:auto;border:1px solid #e3e7ef;border-radius:8px}
+.behavior-journal{border-collapse:separate;border-spacing:0;min-width:780px;width:100%;font-size:13px;background:#fff}
+.behavior-journal th,.behavior-journal td{border-right:1px solid #e6e9ef;border-bottom:1px solid #e6e9ef;padding:7px 8px;text-align:center;min-width:54px}
+.behavior-journal thead th{background:#f2f4f8;color:#46536a;font-weight:650;position:sticky;top:0;z-index:2}
+.behavior-journal th:first-child,.behavior-journal td:first-child{position:sticky;left:0;z-index:1;text-align:left;min-width:220px;background:#fff}
+.behavior-journal thead th:first-child{z-index:3;background:#f2f4f8}
+.behavior-journal .num-col{min-width:34px;width:34px;color:#8a94a5}
+.behavior-journal .avg-col{background:#f8f9fc;font-weight:700;min-width:72px}
+.behavior-journal .behavior-cell{font-weight:750;border-radius:5px;display:inline-block;min-width:26px;padding:4px 5px;background:#edf3ff;color:#1858aa}
+.behavior-journal .behavior-negative{background:#fff0ee;color:#b13f35}
+.behavior-journal .behavior-positive{background:#eaf6ed;color:#267544}
+.behavior-journal .behavior-zero{background:#f0f1f4;color:#697386}
+.behavior-head-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.behavior-head-tools select,.behavior-head-tools input{max-width:190px}
+
+
+/* Быстрый журнал: ячейка и окно выбора отметки */
+.behavior-journal td.mark-cell{padding:3px;min-width:42px;height:39px;background:#fff}
+.mark-cell-button{width:100%;height:31px;padding:4px 2px;border:1px solid transparent;background:transparent;color:#344054;border-radius:4px;font-weight:700}
+.mark-cell-button:hover{background:#eaf2ff;border-color:#8bb4e8;color:#175da8}
+.mark-cell-button.has-mark{background:#f1f5fb;border-color:#e1e8f1}
+.mark-cell-button.mark-Н,.mark-cell-button.mark-Б,.mark-cell-button.mark-У{color:#8a5b16;background:#fff7e7}
+.mark-cell-button.mark-2{color:#b43c35;background:#fff0ee}
+.mark-cell-button.mark-3{color:#95600b;background:#fff6e5}
+.mark-cell-button.mark-4{color:#287a43;background:#edf7ef}
+.mark-cell-button.mark-5{color:#176b3b;background:#e8f5ed}
+.behavior-modal{position:fixed;inset:0;background:#17243c75;display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.behavior-modal.hidden{display:none!important}
+.behavior-modal-card{width:min(440px,100%);background:#fff;border-radius:11px;padding:22px;box-shadow:0 18px 60px #10204040}
+.behavior-modal-card h2{margin:0 0 7px;font-size:19px;color:#344054}
+.behavior-modal-meta{font-size:12px;color:#748196;line-height:1.6;margin-bottom:18px}
+.behavior-mark-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 17px}
+.behavior-mark-option{height:48px;border:1px solid #dfe5ee;background:#f7f9fc;border-radius:7px;font-size:17px;font-weight:750;color:#344054}
+.behavior-mark-option:hover{border-color:#6d9bd6;background:#eef5ff}
+.behavior-mark-option.selected{background:#2768b7;color:#fff;border-color:#2768b7}
+.behavior-modal-card textarea{width:100%;min-height:72px;resize:vertical}
+.behavior-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+@media(max-width:700px){.behavior-head-tools{width:100%}.behavior-head-tools input{max-width:none;flex:1}.behavior-journal th:first-child,.behavior-journal td:first-child{min-width:170px}}
+
 </style>
 </head>
 <body>
@@ -63,29 +158,31 @@ input,select,textarea{border:1px solid #dce2ed;border-radius:6px;padding:10px 11
  </div>
 </div>
 <div id="appView" class="hidden">
-<header class="top"><div class="logo"><span>my</span>SCHOOL</div><nav class="topnav"><span>Кабинет старосты</span><span>Организация класса</span><span>Журнал</span><span>Справка</span></nav><div class="user" id="userLabel">Кабинет</div></header>
+<header class="top"><div class="logo"><span>my</span>SCHOOL</div><nav class="topnav"><span>Новости</span><span>Вопросы и ответы</span><span>Полезные ссылки</span><span>Опросы</span></nav><div class="top-actions"><button class="top-icon" title="Уведомления">♧<i></i></button><button class="top-icon" title="Сервисы">▦</button><button class="top-search" onclick="showPage('students')">⌕ <span>Поиск</span></button><button class="profile-chip" id="userLabel" onclick="document.getElementById('profileMenu').classList.toggle('hidden')"><span class="avatar-mini">Р</span><span id="userName">Профиль</span>⌄</button><div id="profileMenu" class="profile-menu hidden"><b id="profileMenuName">Пользователь</b><button onclick="showPage('users')">Управление помощниками</button><button onclick="logout()">Выйти</button></div></div></header>
 <div class="shell">
 <aside><div style="width:100%">
-<div class="aside-title">РАБОЧИЙ СТОЛ</div>
-<div class="nav active" data-page="home"><span class="ico">◷</span> Главная страница</div>
-<div class="aside-title">АНАЛИЗ КЛАССА</div>
-<div class="nav" data-page="students"><span class="ico">▤</span> Список учеников</div>
-<div class="nav" data-page="journal"><span class="ico">▥</span> Журнал класса</div>
-<div class="nav" data-page="stats"><span class="ico">▦</span> Отчёты и статистика</div>
-<div class="aside-title">УЧЕБНЫЙ ПРОЦЕСС</div>
+<div class="aside-title">АНАЛИЗ</div>
+<div class="nav active" data-page="home"><span class="ico">⌂</span> Рабочий стол</div>
+<div class="nav" data-page="stats"><span class="ico">▥</span> Отчёты старосты</div>
+<div class="nav" data-page="students"><span class="ico">♙</span> Список учеников</div>
+<div class="nav" data-page="journal"><span class="ico">▤</span> Журнал класса</div>
+<div class="nav" data-page="requests"><span class="ico">◷</span> Заявки на рассмотрении</div>
+<div class="aside-title">ВНЕУРОЧНАЯ ДЕЯТЕЛЬНОСТЬ</div>
+<div class="nav" data-page="tasks"><span class="ico">☑</span> Планирование</div>
+<div class="nav" data-page="events"><span class="ico">▦</span> План мероприятий</div>
+<div class="aside-title">ОРГАНИЗАЦИЯ ОБУЧЕНИЯ</div>
 <div class="nav" data-page="timetable"><span class="ico">▦</span> Расписание занятий</div>
-<div class="nav" data-page="tasks"><span class="ico">☑</span> Поручения класса</div>
 <div class="nav" data-page="materials"><span class="ico">▧</span> Материалы и документы</div>
-<div class="aside-title">ОРГАНИЗАЦИЯ КЛАССА</div>
-<div class="nav" data-page="requests"><span class="ico">✉</span> Заявки и обращения</div>
+<div class="aside-title">ДОПОЛНИТЕЛЬНО</div>
+<div class="nav admin-only hidden" data-page="users"><span class="ico">♧</span> Кабинеты помощников</div>
 <div class="nav" data-page="events"><span class="ico">▣</span> События и календарь</div>
 <div class="nav" data-page="announcements"><span class="ico">▤</span> Объявления</div>
-<div class="nav admin-only hidden" data-page="users"><span class="ico">♙</span> Кабинеты помощников</div>
+
 <div class="nav" onclick="logout()"><span class="ico">↪</span> Выйти</div>
 </div></aside>
 <main>
 <section id="page-home">
-<div class="heading"><div><h1>Рабочий стол</h1><div class="sub" id="roleLabel">Кабинет класса</div></div><button class="primary" onclick="openRequest()">＋ Подать заявку</button></div>
+<div class="heading"><div><div class="crumb">Кабинет старосты　›　Рабочий стол</div><h1>Рабочий стол</h1><div class="sub" id="roleLabel">Классное руководство · Организация учебного процесса</div></div><button class="primary" onclick="openRequest()">＋ Создать обращение</button></div>
 <div class="notice">Рабочее пространство класса. Заявки помощников рассматривает главный староста; баллы не меняются до принятия решения. Используйте только необходимые данные и не публикуйте персональные рейтинги учеников.</div>
 <div class="cards">
 <div class="card"><div class="metric-label">Учеников в классе</div><div class="metric" id="mStudents">—</div><div class="metric-note">в списке класса</div></div>
@@ -93,7 +190,7 @@ input,select,textarea{border:1px solid #dce2ed;border-radius:6px;padding:10px 11
 <div class="card"><div class="metric-label">Заявки на рассмотрении</div><div class="metric" id="mPending">—</div><div class="metric-note">ожидают решения</div></div>
 <div class="card"><div class="metric-label">Подтверждённые заявки</div><div class="metric" id="mApproved">—</div><div class="metric-note">в истории</div></div>
 </div>
-<div class="panel"><div class="panel-head"><h2>Классное руководство</h2><button class="soft" onclick="showPage('students')">Список учеников →</button></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="soft" onclick="showPage('students')">Мои классы</button><button class="soft" onclick="showPage('journal')">Журнал поведения</button><button class="soft" onclick="showPage('requests')">Заявки</button></div></div>
+<div class="panel class-panel"><div class="panel-head"><div><h2>Классное руководство</h2><div class="small">Основная информация о классе и быстрый переход к рабочим разделам</div></div><span class="tag">АКТИВНЫЙ КЛАСС</span></div><div class="class-tabs"><button class="class-tab active" onclick="showPage('journal')">Журналы классов</button><button class="class-tab" onclick="showPage('students')">Список учеников</button><button class="class-tab" onclick="showPage('journal')">Журнал событий</button><button class="class-tab" onclick="showPage('requests')">Обращения</button></div><div class="class-summary"><div><span>Учебная группа</span><b>Мой класс</b></div><div><span>Участников</span><b id="classStudentCount">—</b></div><div><span>Открытых обращений</span><b id="classRequestCount">—</b></div></div></div>
 <div class="panel"><div class="panel-head"><h2>Последние изменения</h2><button class="soft" onclick="showPage('journal')">Весь журнал →</button></div><div id="recent"></div></div>
 <div class="workspace-grid">
  <div class="widget"><div class="widget-title"><span>Расписание на неделю</span><button class="soft" onclick="showPage('timetable')">Открыть расписание →</button></div><div class="widget-body"><div class="schedule">
@@ -111,7 +208,7 @@ input,select,textarea{border:1px solid #dce2ed;border-radius:6px;padding:10px 11
 </div>
 <div class="panel"><div class="panel-head"><h2>Разделы кабинета</h2><span class="small">Быстрый доступ</span></div><div class="tile-grid">
  <div class="action-tile" onclick="showPage('students')"><div class="tile-icon">♙</div><b>Список учеников</b><small>Состав класса и карточки участников</small></div>
- <div class="action-tile" onclick="showPage('journal')"><div class="tile-icon">▤</div><b>Журнал класса</b><small>История подтверждённых изменений</small></div>
+ <div class="action-tile" onclick="showPage('journal')"><div class="tile-icon">▤</div><b>Журнал класса</b><small>Отметки поведения и присутствия</small></div>
  <div class="action-tile" onclick="showPage('requests')"><div class="tile-icon">✉</div><b>Заявки и обращения</b><small>Отправка и рассмотрение обращений</small></div>
  <div class="action-tile" onclick="showPage('events')"><div class="tile-icon">▣</div><b>Календарь</b><small>Классные события и напоминания</small></div>
  <div class="action-tile" onclick="showPage('timetable')"><div class="tile-icon">▦</div><b>Расписание</b><small>Просмотр учебной недели</small></div>
@@ -119,7 +216,18 @@ input,select,textarea{border:1px solid #dce2ed;border-radius:6px;padding:10px 11
  </div></div>
 </section>
 <section id="page-students" class="hidden"><div class="heading"><div><h1>Мои классы</h1><div class="sub">Список учеников и текущие показатели</div></div><button class="primary admin-only hidden" onclick="addStudent()">＋ Добавить ученика</button></div><div class="panel"><div class="panel-head"><h2>Ученики класса</h2><input id="studentSearch" class="search" placeholder="Поиск ученика..." oninput="renderStudents()"></div><div id="studentsTable"></div></div></section>
-<section id="page-journal" class="hidden"><div class="heading"><div><h1>Журнал поведения</h1><div class="sub">История подтверждённых изменений</div></div></div><div class="panel"><div id="journalTable"></div></div></section>
+<section id="page-journal" class="hidden">
+ <div class="heading"><div><h1>Журнал поведения</h1><div class="sub">Быстрое выставление отметок по ученикам и датам</div></div></div>
+ <div class="notice">Нажмите мышью на ячейку ученика и даты. В открывшемся окне выберите отметку: Н, Б, У, 2, 3, 4 или 5. Все пользователи с активным аккаунтом могут выставлять отметки. Это внутренний учебный проект mySCHOOL.</div>
+ <div class="panel">
+  <div class="panel-head">
+   <div><h2>Классный журнал</h2><div class="small">Строки — ученики · столбцы — дни месяца · нажмите на ячейку для выставления отметки</div></div>
+   <div class="behavior-head-tools"><label for="journalMonth" class="small">Месяц:</label><input id="journalMonth" type="month" onchange="renderGradebook()"><input id="gradeSearch" class="search" placeholder="Найти ученика..." oninput="renderGradebook()"></div>
+  </div>
+  <div id="gradebookTable"><div class="journal-empty">Загрузка журнала…</div></div>
+  <div class="small" style="margin-top:10px">Н — отсутствовал · Б — болел · У — уважительная причина. Числовые отметки: 2, 3, 4, 5.</div>
+ </div>
+</section>
 <section id="page-requests" class="hidden"><div class="heading"><div><h1 id="requestTitle">Заявки</h1><div class="sub">Статус и решение по каждому обращению</div></div><button class="primary" onclick="openRequest()">＋ Новая заявка</button></div><div class="panel"><div id="requestsTable"></div></div></section>
 <section id="page-users" class="hidden admin-only"><div class="heading"><div><h1>Кабинеты помощников</h1><div class="sub">Назначение ролей зарегистрированным пользователям</div></div></div><div class="notice">Пользователь сначала самостоятельно регистрируется. Здесь главный староста назначает ему роль. Не передавайте никому свой пароль.</div><div class="panel"><div id="usersTable"></div></div></section>
 <section id="page-events" class="hidden"><div class="heading"><div><h1>События и календарь</h1><div class="sub">Планирование классных мероприятий и напоминаний</div></div><button class="primary" onclick="addEvent()">＋ Добавить событие</button></div><div class="panel"><div class="panel-head"><h2>Календарь класса</h2><span class="small" id="eventMonth"></span></div><div id="eventsList" class="empty">Пока нет запланированных событий</div></div></section>
@@ -135,7 +243,7 @@ input,select,textarea{border:1px solid #dce2ed;border-radius:6px;padding:10px 11
  <div class="rail-date"><strong>mySCHOOL</strong>Кабинет старосты<br><span id="railRole">Рабочее пространство класса</span></div>
  <div class="rail-card"><div class="rail-tabs"><span>События класса</span></div><div class="rail-body">Здесь отображаются важные события, даты и напоминания класса.</div><div class="rail-body" style="text-align:center;color:#9aa3b3;padding:22px 10px">Пока нет запланированных событий</div></div>
  <div class="rail-card"><div class="rail-head">Быстрые переходы</div><div class="quicklink" onclick="showPage('students')">Список учеников　→</div><div class="quicklink" onclick="showPage('journal')">Журнал поведения　→</div><div class="quicklink" onclick="showPage('requests')">Мои заявки　→</div></div>
- <div class="rail-card"><div class="rail-head">Нужна помощь?</div><div class="rail-body">Обратитесь к главному старосте или классному руководителю по вопросам работы кабинета.</div></div>
+ <div class="help-widget"><div class="help-top"><div class="help-avatar" aria-hidden="true">👩🏻‍💻</div><div class="help-title">Нужна помощь?<br>Мы поможем!</div></div><p class="help-copy">Подскажем, где найти нужный раздел и как пользоваться кабинетом класса.</p><button class="help-button" onclick="showPage('materials')">Открыть справку　→</button></div>
 </aside>
 </div></div>
 <div class="modalback hidden" id="requestModal"><div class="modal"><h2>Заявка на изменение баллов</h2><div class="notice">Укажите факт и причину. Баллы изменятся только после решения главного старосты.</div>
@@ -145,25 +253,45 @@ input,select,textarea{border:1px solid #dce2ed;border-radius:6px;padding:10px 11
 <div class="field"><label>Описание ситуации</label><textarea id="reqReason" rows="3" placeholder="Кратко, нейтрально и по фактам..."></textarea></div>
 <div class="modalfoot"><button class="soft" onclick="closeRequest()">Отмена</button><button class="primary" onclick="submitRequest()">Отправить</button></div></div></div>
 <div class="toast" id="toast"></div>
+
+<div id="behaviorModal" class="behavior-modal hidden" onclick="if(event.target===this)closeBehaviorMark()">
+ <div class="behavior-modal-card" role="dialog" aria-modal="true" aria-labelledby="behaviorModalTitle">
+  <h2 id="behaviorModalTitle">Выставление отметки</h2>
+  <div class="behavior-modal-meta">Ученик: <b id="behaviorModalStudent"></b><br>Дата: <b id="behaviorModalDate"></b></div>
+  <label style="font-size:12px;font-weight:650;color:#68748b">Выберите отметку</label>
+  <div class="behavior-mark-options">
+   <button type="button" class="behavior-mark-option" data-mark="Н">Н</button>
+   <button type="button" class="behavior-mark-option" data-mark="Б">Б</button>
+   <button type="button" class="behavior-mark-option" data-mark="У">У</button>
+   <button type="button" class="behavior-mark-option" data-mark="2">2</button>
+   <button type="button" class="behavior-mark-option" data-mark="3">3</button>
+   <button type="button" class="behavior-mark-option" data-mark="4">4</button>
+   <button type="button" class="behavior-mark-option" data-mark="5">5</button>
+  </div>
+  <div class="field"><label for="behaviorModalComment">Комментарий (необязательно)</label><textarea id="behaviorModalComment" maxlength="240" placeholder="Краткое пояснение к отметке"></textarea></div>
+  <div class="behavior-modal-actions"><button class="soft" type="button" onclick="closeBehaviorMark()">Отмена</button><button class="primary" type="button" onclick="saveBehaviorMark()">Сохранить</button></div>
+ </div>
+</div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getDatabase,ref,get,set,update,push,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getDatabase,ref,get,set,update,push,onValue,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig={apiKey:"AIzaSyCgg94UKKmOVaI49N3eo5rdJ8hbicAw69A",authDomain:"myschool-871fe.firebaseapp.com",databaseURL:"https://myschool-871fe-default-rtdb.firebaseio.com",projectId:"myschool-871fe",storageBucket:"myschool-871fe.firebasestorage.app",messagingSenderId:"545211462271",appId:"1:545211462271:web:9fce2c205699df6861054a",measurementId:"G-N7NS0HVQBT"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
-let me=null,profile=null,students={},requests={},history={},users={},events={},registerMode=false,unsubs=[];
-const $=id=>document.getElementById(id), roleNames={admin:"Главный староста",assistant:"Помощник старосты",deputy:"Заместитель старосты",pending:"Ожидает назначения"};
+let me=null,profile=null,students={},requests={},history={},users={},events={},grades={},registerMode=false,unsubs=[];
+const $=id=>document.getElementById(id), roleNames={admin:"Главный староста",teacher:"Классный руководитель",assistant:"Помощник старосты",deputy:"Заместитель старосты",pending:"Ожидает назначения"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3000)}
 function err(s){$("authError").textContent=s}
 window.toggleAuth=()=>{registerMode=!registerMode;$("authTitle").textContent=registerMode?"Регистрация аккаунта":"Вход в систему";$("authButton").textContent=registerMode?"Зарегистрироваться":"Войти";$("nameField").classList.toggle("hidden",!registerMode);$("authSwitch").textContent=registerMode?"Уже есть аккаунт? Войти":"Зарегистрироваться";err("")};
 window.authAction=async()=>{err("");let email=$("email").value.trim(),pass=$("password").value,name=$("displayName").value.trim();try{if(registerMode){if(!name)throw Error("Введите имя.");let c=await createUserWithEmailAndPassword(auth,email,pass);await set(ref(db,"users/"+c.user.uid),{displayName:name,role:"pending",createdAt:Date.now()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){err(friendly(e))}};
 function friendly(e){let m=e.code||e.message;return ({ "auth/invalid-email":"Проверьте адрес электронной почты.","auth/weak-password":"Пароль должен содержать не менее 6 символов.","auth/email-already-in-use":"Этот адрес уже зарегистрирован.","auth/invalid-credential":"Неверная почта или пароль.","auth/network-request-failed":"Нет соединения с интернетом.","PERMISSION_DENIED":"Нет прав доступа. Проверьте правила Firebase."})[m]||m}
-onAuthStateChanged(auth,async user=>{cleanup();me=user;if(!user){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.add("hidden");return}try{let snap=await get(ref(db,"users/"+user.uid));profile=snap.val();if(!profile){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Профиль не найден. Выйдите и зарегистрируйтесь заново либо проверьте правила базы.");return}if(profile.role==="pending"){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Регистрация принята. Дождитесь, пока главный староста назначит вам роль.");return}if(!["admin","assistant","deputy"].includes(profile.role)){throw Error("Для аккаунта не назначена допустимая роль.")}$("authView").classList.add("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.remove("hidden");$("welcomeView").style.display="flex";$("welcomeName").textContent="Здравствуйте, "+(profile.displayName||user.email||"пользователь")+"!";$("userLabel").textContent=profile.displayName+" · "+roleNames[profile.role];$("roleLabel").textContent=roleNames[profile.role];if($("railRole"))$("railRole").textContent=roleNames[profile.role];document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",profile.role!=="admin"));subscribe()}catch(e){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err(friendly(e))}});
+onAuthStateChanged(auth,async user=>{cleanup();me=user;if(!user){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.add("hidden");return}try{let snap=await get(ref(db,"users/"+user.uid));profile=snap.val();if(!profile){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Профиль не найден. Выйдите и зарегистрируйтесь заново либо проверьте правила базы.");return}if(profile.role==="pending"){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Регистрация принята. Дождитесь, пока главный староста назначит вам роль.");return}if(!["admin","teacher","assistant","deputy"].includes(profile.role)){throw Error("Для аккаунта не назначена допустимая роль.")}$("authView").classList.add("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.remove("hidden");$("welcomeView").style.display="flex";$("welcomeName").textContent="Здравствуйте, "+(profile.displayName||user.email||"пользователь")+"!";$("userName").textContent=profile.displayName||"Профиль"; $("profileMenuName").textContent=(profile.displayName||user.email)+" · "+roleNames[profile.role];$("roleLabel").textContent=roleNames[profile.role];if($("railRole"))$("railRole").textContent=roleNames[profile.role];document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",profile.role!=="admin"));subscribe()}catch(e){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err(friendly(e))}});
 function cleanup(){unsubs.forEach(f=>f());unsubs=[]}
 function subscribe(){
- const paths=["students","history","events"] ;
- for(let path of paths){let u=onValue(ref(db,path),s=>{if(path==="students")students=s.val()||{};if(path==="history")history=s.val()||{};if(path==="events")events=s.val()||{};renderAll()},e=>toast(friendly(e)));unsubs.push(u)}
+ const paths=["students","history","events","grades"] ;
+ for(let path of paths){let u=onValue(ref(db,path),s=>{if(path==="students")students=s.val()||{};if(path==="history")history=s.val()||{};if(path==="events")events=s.val()||{};if(path==="grades")grades=s.val()||{};renderAll()},e=>toast(friendly(e)));unsubs.push(u)}
  const reqPath=profile.role==="admin"?"requests":"myRequests/"+me.uid;
  let ru=onValue(ref(db,reqPath),s=>{requests=s.val()||{};renderAll()},e=>toast(friendly(e)));unsubs.push(ru);
  if(profile.role==="admin"){let u=onValue(ref(db,"users"),s=>{users=s.val()||{};renderUsers()},e=>toast(friendly(e)));unsubs.push(u)}
@@ -173,22 +301,87 @@ function score(s){return Math.max(0,Math.min(100,Number(s.score??100)))}
 function state(s){return s>=80?["Хороший уровень","good"]:s>=50?["Требует внимания","mid"]:["Низкий показатель","low"]}
 function scoreHtml(s){let n=score(s),cl=n>=80?"":n>=50?"warn":"bad";return `<b>${n}/100</b><div class="bar ${cl}"><i style="width:${n}%"></i></div>`}
 function renderAll(){let ss=list(students),rr=list(requests),hh=list(history),avg=ss.length?Math.round(ss.reduce((a,s)=>a+score(s),0)/ss.length):0;
-$("mStudents").textContent=ss.length;$("mAverage").textContent=avg;$("mPending").textContent=rr.filter(r=>r.status==="pending").length;$("mApproved").textContent=rr.filter(r=>r.status==="approved").length;
+$("mStudents").textContent=ss.length; if($("classStudentCount"))$("classStudentCount").textContent=ss.length; if($("classRequestCount"))$("classRequestCount").textContent=rr.filter(r=>r.status==="pending").length;$("mAverage").textContent=avg;$("mPending").textContent=rr.filter(r=>r.status==="pending").length;$("mApproved").textContent=rr.filter(r=>r.status==="approved").length;
 $("mHigh").textContent=ss.filter(s=>score(s)>=80).length;$("mMid").textContent=ss.filter(s=>score(s)>=50&&score(s)<80).length;$("mLow").textContent=ss.filter(s=>score(s)<50).length;$("mAvg2").textContent=avg;
 $("recent").innerHTML=hh.length?historyTable(hh.sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,5)):'<div class="empty">Подтверждённых изменений пока нет</div>';
-renderStudents();renderJournal();renderRequests();renderEvents();fillStudents()}
+renderStudents();renderJournal();renderRequests();renderEvents();fillStudents();fillGradeStudents()}
 function studentsTable(arr){if(!arr.length)return '<div class="empty">Список учеников пока пуст. Добавьте учеников в базе данных после согласования.</div>';return `<div class="tablewrap"><table><thead><tr><th>№</th><th>Фамилия, имя</th><th>Баллы</th><th>Статус</th></tr></thead><tbody>${arr.map((s,i)=>`<tr><td>${i+1}</td><td class="student">${esc(s.name)}</td><td>${scoreHtml(s)}</td><td><span class="pill ${state(score(s))[1]}">${state(score(s))[0]}</span></td></tr>`).join("")}</tbody></table></div>`}
 window.renderStudents=()=>{let q=($("studentSearch")?.value||"").toLowerCase();$("studentsTable").innerHTML=studentsTable(list(students).filter(s=>(s.name||"").toLowerCase().includes(q)))};
 function historyTable(arr){return `<div class="tablewrap"><table><thead><tr><th>Дата</th><th>Ученик</th><th>Причина</th><th>Изменение</th><th>Итог</th></tr></thead><tbody>${arr.map(h=>`<tr><td>${new Date(h.at||Date.now()).toLocaleDateString("ru-RU")}</td><td>${esc(h.studentName)}</td><td>${esc(h.reason)}</td><td><b>${h.delta>0?"+":""}${h.delta}</b></td><td>${h.score}/100</td></tr>`).join("")}</tbody></table></div>`}
-function renderJournal(){$("journalTable").innerHTML=list(history).length?historyTable(list(history).sort((a,b)=>(b.at||0)-(a.at||0))):'<div class="empty">Журнал пока пуст</div>'}
+function renderJournal(){renderGradebook()}
 function renderRequests(){let arr=list(requests).filter(r=>profile.role==="admin"||r.createdBy===me.uid).sort((a,b)=>(b.at||0)-(a.at||0));$("requestsTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>Дата</th><th>Ученик</th><th>Описание</th><th>Изменение</th><th>Статус</th>${profile.role==="admin"?"<th>Решение</th>":""}</tr></thead><tbody>${arr.map(r=>`<tr><td>${new Date(r.at).toLocaleDateString("ru-RU")}</td><td>${esc(r.studentName)}</td><td><b>${esc(r.category)}</b><div class="small">${esc(r.reason)}</div><div class="small">Автор: ${esc(r.createdByName)}</div></td><td>${r.delta>0?"+":""}${r.delta}</td><td><span class="pill ${r.status==="approved"?"good":r.status==="rejected"?"low":"mid"}">${r.status==="approved"?"Подтверждена":r.status==="rejected"?"Отклонена":"На рассмотрении"}</span></td>${profile.role==="admin"&&r.status==="pending"?`<td><button class="green" onclick="decide('${r.id}',true)">Принять</button> <button class="danger" onclick="decide('${r.id}',false)">Отклонить</button></td>`:profile.role==="admin"?"<td>—</td>":""}</tr>`).join("")}</tbody></table></div>`:'<div class="empty">Заявок пока нет</div>'}
 function fillStudents(){$("reqStudent").innerHTML=list(students).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}
 window.openRequest=()=>{$("requestModal").classList.remove("hidden");fillStudents()};window.closeRequest=()=>$("requestModal").classList.add("hidden");
 window.submitRequest=async()=>{let sid=$("reqStudent").value,s=students[sid],reason=$("reqReason").value.trim();if(!s){toast("В списке пока нет учеников");return}if(!reason){toast("Опишите ситуацию");return}try{let r=push(ref(db,"requests"));let payload={studentId:sid,studentName:s.name,category:$("reqCategory").value,delta:+$("reqDelta").value,reason,createdBy:me.uid,createdByName:profile.displayName,status:"pending",at:Date.now()};let updates={};updates["requests/"+r.key]=payload;updates["myRequests/"+me.uid+"/"+r.key]=payload;await update(ref(db),updates);$("reqReason").value="";closeRequest();toast("Заявка отправлена главному старосте")}catch(e){toast(friendly(e))}};
 window.decide=async(id,approve)=>{let r=requests[id];if(!r||profile.role!=="admin")return;try{let changes={};changes["requests/"+id+"/status"]=approve?"approved":"rejected";changes["requests/"+id+"/reviewedAt"]=Date.now();changes["requests/"+id+"/reviewedBy"]=me.uid;changes["myRequests/"+r.createdBy+"/"+id+"/status"]=approve?"approved":"rejected";changes["myRequests/"+r.createdBy+"/"+id+"/reviewedAt"]=Date.now();changes["myRequests/"+r.createdBy+"/"+id+"/reviewedBy"]=me.uid;if(approve){let s=students[r.studentId];if(!s)throw Error("Ученик не найден");let next=Math.max(0,Math.min(100,score(s)+Number(r.delta)));changes["students/"+r.studentId+"/score"]=next;let h=push(ref(db,"history"));changes["history/"+h.key]={studentId:r.studentId,studentName:s.name,reason:r.category+": "+r.reason,delta:next-score(s),score:next,requestId:id,at:Date.now(),approvedBy:me.uid}}await update(ref(db),changes);toast(approve?"Заявка подтверждена":"Заявка отклонена")}catch(e){toast(friendly(e))}};
-function renderUsers(){if(profile?.role!=="admin")return;let arr=list(users).filter(u=>u.id!==me.uid);$("usersTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>Пользователь</th><th>Текущая роль</th><th>Назначить роль</th></tr></thead><tbody>${arr.map(u=>`<tr><td><b>${esc(u.displayName||"Без имени")}</b><div class="small">${esc(u.id)}</div></td><td>${roleNames[u.role]||u.role}</td><td><select id="role-${u.id}"><option value="pending" ${u.role==="pending"?"selected":""}>Ожидает</option><option value="assistant" ${u.role==="assistant"?"selected":""}>Помощник</option><option value="deputy" ${u.role==="deputy"?"selected":""}>Заместитель</option></select> <button class="soft" onclick="setRole('${u.id}')">Сохранить</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Пока никто не зарегистрировался</div>'}
+function renderUsers(){if(profile?.role!=="admin")return;let arr=list(users).filter(u=>u.id!==me.uid);$("usersTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>Пользователь</th><th>Текущая роль</th><th>Назначить роль</th></tr></thead><tbody>${arr.map(u=>`<tr><td><b>${esc(u.displayName||"Без имени")}</b><div class="small">${esc(u.id)}</div></td><td>${roleNames[u.role]||u.role}</td><td><select id="role-${u.id}"><option value="pending" ${u.role==="pending"?"selected":""}>Ожидает</option><option value="teacher" ${u.role==="teacher"?"selected":""}>Классный руководитель</option><option value="assistant" ${u.role==="assistant"?"selected":""}>Помощник</option><option value="deputy" ${u.role==="deputy"?"selected":""}>Заместитель</option></select> <button class="soft" onclick="setRole('${u.id}')">Сохранить</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Пока никто не зарегистрировался</div>'}
 window.setRole=async uid=>{if(profile.role!=="admin")return;let role=$("role-"+uid).value;try{await update(ref(db,"users/"+uid),{role});toast("Роль обновлена")}catch(e){toast(friendly(e))}};
 window.addStudent=async()=>{let name=prompt("Имя ученика (используйте данные только с разрешения школы):");if(!name?.trim())return;try{let r=push(ref(db,"students"));await set(r,{name:name.trim(),score:100,createdAt:Date.now()});toast("Ученик добавлен")}catch(e){toast(friendly(e))}};
+
+
+function canEditGrades(){return !!(me && profile && ["admin","teacher","assistant","deputy"].includes(profile.role))}
+function fillGradeStudents(){/* Список учеников отображается непосредственно в таблице журнала. */}
+const behaviorMarks=["Н","Б","У","2","3","4","5"];
+let activeBehaviorCell=null;
+function currentJournalMonth(){
+ const input=$("journalMonth");
+ if(input&&input.value)return input.value;
+ const now=new Date(),v=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ if(input)input.value=v;
+ return v;
+}
+window.openBehaviorMark=(studentId,date)=>{
+ if(!canEditGrades()){toast("Войдите в активный аккаунт, чтобы выставлять отметки");return}
+ const student=students[studentId];if(!student){toast("Ученик не найден");return}
+ const existing=list(grades).filter(g=>g.studentId===studentId&&g.date===date&&(g.kind==="behavior"||!g.kind)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+ activeBehaviorCell={studentId,date,existingId:existing?.id||null};
+ $("behaviorModalStudent").textContent=student.name||"Ученик";
+ $("behaviorModalDate").textContent=new Date(date+"T00:00:00").toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ $("behaviorModalComment").value=existing?.comment||"";
+ document.querySelectorAll(".behavior-mark-option").forEach(b=>b.classList.toggle("selected",b.dataset.mark===(existing?String(existing.value):"")));
+ $("behaviorModal").classList.remove("hidden");
+};
+window.closeBehaviorMark=()=>{$("behaviorModal").classList.add("hidden");activeBehaviorCell=null};
+document.querySelectorAll(".behavior-mark-option").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll(".behavior-mark-option").forEach(b=>b.classList.remove("selected"));
+ button.classList.add("selected");
+}));
+window.saveBehaviorMark=async()=>{
+ if(!canEditGrades()||!activeBehaviorCell){toast("Нет доступа к журналу");return}
+ const chosen=document.querySelector(".behavior-mark-option.selected");
+ if(!chosen){toast("Выберите отметку: Н, Б, У, 2, 3, 4 или 5");return}
+ const {studentId,date,existingId}=activeBehaviorCell;
+ const value=chosen.dataset.mark,comment=$("behaviorModalComment").value.trim();
+ const payload={studentId,studentName:students[studentId]?.name||"",date,value,comment,kind:"behavior",createdAt:Date.now(),createdBy:me.uid,createdByName:profile.displayName||me.email||"Пользователь"};
+ try{
+  if(existingId)await update(ref(db,"grades/"+existingId),payload);
+  else {const item=push(ref(db,"grades"));await set(item,payload)}
+  closeBehaviorMark();toast("Отметка "+value+" сохранена");
+ }catch(e){toast("Не удалось сохранить: "+friendly(e))}
+};
+window.renderGradebook=()=>{
+ const root=$("gradebookTable");if(!root)return;
+ const q=($("gradeSearch")?.value||"").trim().toLowerCase();
+ const month=currentJournalMonth();
+ const [year,monthNo]=month.split("-").map(Number);
+ if(!year||!monthNo){root.innerHTML='<div class="journal-empty">Выберите месяц</div>';return}
+ const daysInMonth=new Date(year,monthNo,0).getDate();
+ const dates=Array.from({length:daysInMonth},(_,i)=>year+"-"+String(monthNo).padStart(2,"0")+"-"+String(i+1).padStart(2,"0"));
+ const studentRows=list(students).filter(st=>!q||String(st.name||"").toLowerCase().includes(q)).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ru"));
+ const monthGrades=list(grades).filter(g=>(g.kind==="behavior"||!g.kind)&&String(g.date||"").startsWith(month+"-"));
+ const byKey={};monthGrades.forEach(g=>{byKey[g.studentId+"|"+g.date]=g});
+ if(!studentRows.length){root.innerHTML='<div class="journal-empty">Список учеников пуст. Сначала добавьте учеников в разделе «Мои классы».</div>';return}
+ root.innerHTML='<div class="behavior-journal-wrap"><table class="behavior-journal"><thead><tr><th class="num-col">№</th><th>Список учащихся</th>'+dates.map(d=>'<th>'+Number(d.slice(-2))+'<div class="small">'+new Date(d+"T00:00:00").toLocaleDateString("ru-RU",{weekday:"short"})+'</div></th>').join("")+'<th class="avg-col">Средний балл</th></tr></thead><tbody>'+studentRows.map((st,i)=>{
+  const marks=monthGrades.filter(g=>g.studentId===st.id&&["2","3","4","5"].includes(String(g.value)));
+  const avg=marks.length?(marks.reduce((sum,g)=>sum+Number(g.value),0)/marks.length).toFixed(2).replace(".",","):"—";
+  const cells=dates.map(d=>{
+   const g=byKey[st.id+"|"+d],v=g?String(g.value):"";
+   const valid=behaviorMarks.includes(v),cls=valid?"has-mark mark-"+v:"";
+   return '<td class="mark-cell"><button type="button" class="mark-cell-button '+cls+'" title="Нажмите, чтобы выставить или изменить отметку" onclick="openBehaviorMark(\''+st.id+'\',\''+d+'\')">'+(valid?esc(v):'＋')+'</button></td>';
+  }).join("");
+  return '<tr><td class="num-col">'+(i+1)+'</td><td>'+esc(st.name||"")+'</td>'+cells+'<td class="avg-col">'+avg+'</td></tr>';
+ }).join("")+'</tbody></table></div>';
+};
 
 function renderEvents(){let arr=list(events).sort((a,b)=>(a.date||"").localeCompare(b.date||""));$("eventMonth").textContent=new Date().toLocaleDateString("ru-RU",{month:"long",year:"numeric"});$("eventsList").innerHTML=arr.length?arr.map(e=>`<div style="padding:13px 4px;border-bottom:1px solid #edf0f5"><b>${esc(e.title)}</b><div class="small">${esc(e.date)}${e.time?" · "+esc(e.time):""}</div>${e.note?`<div style="margin-top:5px;color:#68748b">${esc(e.note)}</div>`:""}</div>`).join(""):'<div class="empty">Пока нет запланированных событий</div>'}
 window.addEvent=async()=>{if(profile.role!=="admin"){toast("Добавлять события может главный староста");return}let title=prompt("Название события:");if(!title?.trim())return;let date=prompt("Дата (ГГГГ-ММ-ДД):");if(!date?.trim())return;let note=prompt("Краткое описание (необязательно):")||"";try{let r=push(ref(db,"events"));await set(r,{title:title.trim(),date:date.trim(),note,createdBy:me.uid,createdAt:Date.now()});toast("Событие добавлено")}catch(e){toast(friendly(e))}};
