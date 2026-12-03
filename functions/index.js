@@ -9,6 +9,7 @@ setGlobalOptions({ region: "europe-west1" });
 const ADMIN_UIDS = defineSecret("ADMIN_UIDS");
 const VK_APP_ID = "54940506";
 const db = admin.database();
+const firestore = admin.firestore();
 
 async function getVkUser(accessToken) {
   if (typeof accessToken !== "string" || accessToken.length < 20 || accessToken.length > 10000) {
@@ -16,11 +17,11 @@ async function getVkUser(accessToken) {
   }
 
   const response = await fetch(
-    `https://id.vk.ru/oauth2/user_info?client_id=${encodeURIComponent(VK_APP_ID)}`,
+    "https://id.vk.ru/oauth2/user_info",
     {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ access_token: accessToken })
+      body: new URLSearchParams({ access_token: accessToken, client_id: VK_APP_ID })
     }
   );
 
@@ -54,16 +55,17 @@ function requireAdmin(request) {
 
 exports.loginWithVk = onCall(async (request) => {
   const vk = await getVkUser(request.data?.accessToken);
-  const bindingSnap = await db.ref(`vkBindings/${vk.id}`).get();
+  const bindingSnap = await firestore.collection("vkBindings").doc(vk.id).get();
 
   if (!bindingSnap.exists()) {
-    const requestRef = db.ref(`vkLinkRequests/${vk.id}`);
+    const requestRef = firestore.collection("vkLinkRequests").doc(vk.id);
     const old = await requestRef.get();
+    const oldData = old.data() || {};
     await requestRef.set({
       vkId: vk.id,
       displayName: vk.displayName,
-      status: old.child("status").val() === "rejected" ? "pending" : (old.child("status").val() || "pending"),
-      createdAt: old.child("createdAt").val() || Date.now(),
+      status: oldData.status === "rejected" ? "pending" : (oldData.status || "pending"),
+      createdAt: oldData.createdAt || Date.now(),
       updatedAt: Date.now()
     });
     return { status: "pending" };
@@ -86,16 +88,16 @@ exports.loginWithVk = onCall(async (request) => {
 
 exports.listVkLinkRequests = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
   requireAdmin(request);
-  const snap = await db.ref("vkLinkRequests").get();
-  const rows = snap.val() || {};
+  const snap = await firestore.collection("vkLinkRequests").where("status", "==", "pending").get();
   return {
-    requests: Object.entries(rows)
-      .filter(([, value]) => value && value.status === "pending")
-      .map(([vkId, value]) => ({
-        vkId,
+    requests: snap.docs.map(doc => {
+      const value = doc.data();
+      return {
+        vkId: doc.id,
         displayName: String(value.displayName || "Пользователь VK").slice(0, 120),
         createdAt: Number(value.createdAt || 0)
-      }))
+      };
+    })
   };
 });
 
@@ -107,36 +109,37 @@ exports.approveVkLinkRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request)
     throw new HttpsError("invalid-argument", "Проверьте выбранную заявку и аккаунт.");
   }
 
-  const requestRef = db.ref(`vkLinkRequests/${vkId}`);
-  const requestSnap = await requestRef.get();
-  if (!requestSnap.exists() || requestSnap.child("status").val() !== "pending") {
-    throw new HttpsError("not-found", "Заявка уже обработана или не найдена.");
-  }
-
+  const requestRef = firestore.collection("vkLinkRequests").doc(vkId);
+  const bindingRef = firestore.collection("vkBindings").doc(vkId);
   const userRef = db.ref(`users/${uid}`);
   const userSnap = await userRef.get();
   if (!userSnap.exists()) {
     throw new HttpsError("not-found", "Сначала создай аккаунт пользователя и назначь ему роль.");
   }
 
-  const existing = await db.ref(`vkBindings/${vkId}`).get();
-  if (existing.exists()) {
-    throw new HttpsError("already-exists", "Этот VK ID уже привязан.");
-  }
-
-  const allBindings = await db.ref("vkBindings").get();
-  const duplicate = Object.values(allBindings.val() || {}).some(value => value && value.uid === uid);
-  if (duplicate) {
-    throw new HttpsError("already-exists", "К этому аккаунту уже привязан другой VK ID.");
-  }
-
-  const updates = {};
-  updates[`vkBindings/${vkId}`] = { uid, linkedAt: Date.now(), linkedBy: request.auth.uid };
-  updates[`users/${uid}/vkId`] = vkId;
-  updates[`vkLinkRequests/${vkId}/status`] = "approved";
-  updates[`vkLinkRequests/${vkId}/approvedAt`] = Date.now();
-  updates[`vkLinkRequests/${vkId}/approvedBy`] = request.auth.uid;
-  await db.ref().update(updates);
+  await firestore.runTransaction(async transaction => {
+    const requestSnap = await transaction.get(requestRef);
+    if (!requestSnap.exists || requestSnap.data().status !== "pending") {
+      throw new HttpsError("not-found", "Заявка уже обработана или не найдена.");
+    }
+    const bindingSnap = await transaction.get(bindingRef);
+    if (bindingSnap.exists) {
+      throw new HttpsError("already-exists", "Этот VK ID уже привязан.");
+    }
+    const duplicateQuery = firestore.collection("vkBindings").where("uid", "==", uid).limit(1);
+    const duplicateSnap = await transaction.get(duplicateQuery);
+    if (!duplicateSnap.empty) {
+      throw new HttpsError("already-exists", "К этому аккаунту уже привязан другой VK ID.");
+    }
+    transaction.set(bindingRef, { uid, linkedAt: Date.now(), linkedBy: request.auth.uid });
+    transaction.update(requestRef, {
+      status: "approved",
+      approvedAt: Date.now(),
+      approvedBy: request.auth.uid,
+      linkedUid: uid
+    });
+  });
+  await userRef.update({ vkId });
   return { success: true };
 });
 
@@ -146,9 +149,9 @@ exports.rejectVkLinkRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request) 
   if (!/^\d{1,30}$/.test(vkId)) {
     throw new HttpsError("invalid-argument", "Некорректный идентификатор VK.");
   }
-  const requestRef = db.ref(`vkLinkRequests/${vkId}`);
+  const requestRef = firestore.collection("vkLinkRequests").doc(vkId);
   const snap = await requestRef.get();
-  if (!snap.exists() || snap.child("status").val() !== "pending") {
+  if (!snap.exists || snap.data().status !== "pending") {
     throw new HttpsError("not-found", "Заявка уже обработана или не найдена.");
   }
   await requestRef.update({
