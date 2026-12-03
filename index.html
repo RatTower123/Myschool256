@@ -220,6 +220,8 @@ main{padding:27px 24px 24px;max-width:1260px}
    <div class="field"><label>Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль"></div>
    <div class="field hidden" id="nameField"><label>ФИО</label><input id="displayName" autocomplete="name" placeholder="Фамилия, имя, отчество"></div>
    <button class="primary" id="authButton" onclick="authAction()">Войти</button>
+   <div id="vkOneTap" style="margin-top:14px"></div>
+   <button class="soft" type="button" onclick="startVkLogin()" style="width:100%;margin-top:10px;border:1px solid #d6deea;background:#fff;color:#1d5ca8">Войти или подать заявку через VK ID</button>
    <div class="switch" id="authSwitch" onclick="toggleAuth()">Зарегистрироваться</div>
    <p id="authError" style="color:#c23d4a;font-size:13px;margin:16px 0 0"></p>
    <div class="authfoot">mySCHOOL · независимый учебный проект</div>
@@ -356,7 +358,7 @@ main{padding:27px 24px 24px;max-width:1260px}
  </div>
 </section>
 <section id="page-requests" class="hidden"><div class="heading"><div><h1 id="requestTitle">Заявки</h1><div class="sub">Статус и решение по каждому обращению</div></div><button class="primary" onclick="openRequest()">＋ Новая заявка</button></div><div class="panel"><div id="requestsTable"></div></div></section>
-<section id="page-users" class="hidden admin-only"><div class="heading"><div><h1>Кабинеты помощников</h1><div class="sub">Назначение ролей зарегистрированным пользователям</div></div></div><div class="notice">Пользователь сначала самостоятельно регистрируется. Здесь главный староста назначает ему роль. Не передавайте никому свой пароль.</div><div class="panel"><div id="usersTable"></div></div></section>
+<section id="page-users" class="hidden admin-only"><div class="heading"><div><h1>Кабинеты помощников</h1><div class="sub">Назначение ролей зарегистрированным пользователям</div></div></div><div class="notice">Роли и доступ назначает только главный администратор. VK ID подтверждает личность, но не выдаёт права автоматически.</div><div class="panel"><div class="panel-head"><h2>Заявки на привязку VK ID</h2><button class="soft" type="button" onclick="loadVkRequests()">Обновить</button></div><div id="vkRequestsTable"><div class="empty">Нажмите «Обновить», чтобы загрузить заявки.</div></div></div><div class="panel"><h2>Аккаунты mySCHOOL</h2><div id="usersTable"></div></div></section>
 <section id="page-events" class="hidden"><div class="heading"><div><h1>События и календарь</h1><div class="sub">Планирование классных мероприятий и напоминаний</div></div><button class="primary" onclick="addEvent()">＋ Добавить событие</button></div><div class="panel"><div class="panel-head"><h2>Календарь класса</h2><span class="small" id="eventMonth"></span></div><div id="eventsList" class="empty">Пока нет запланированных событий</div></div></section>
 <section id="page-stats" class="hidden"><div class="heading"><div><h1>Статистика класса</h1><div class="sub">Сводная информация без публичного рейтинга</div></div></div><div class="cards"><div class="card"><div class="metric-label">80–100 баллов</div><div class="metric" id="mHigh">—</div></div><div class="card"><div class="metric-label">50–79 баллов</div><div class="metric" id="mMid">—</div></div><div class="card"><div class="metric-label">0–49 баллов</div><div class="metric" id="mLow">—</div></div><div class="card"><div class="metric-label">Средний балл</div><div class="metric" id="mAvg2">—</div></div></div></section>
 
@@ -400,13 +402,16 @@ main{padding:27px 24px 24px;max-width:1260px}
  </div>
 </div>
 
+<script nonce="csp_nonce" src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import {getDatabase,ref,get,set,update,push,onValue,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import {getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const firebaseConfig={apiKey:"AIzaSyCgg94UKKmOVaI49N3eo5rdJ8hbicAw69A",authDomain:"myschool-871fe.firebaseapp.com",databaseURL:"https://myschool-871fe-default-rtdb.firebaseio.com",projectId:"myschool-871fe",storageBucket:"myschool-871fe.firebasestorage.app",messagingSenderId:"545211462271",appId:"1:545211462271:web:9fce2c205699df6861054a",measurementId:"G-N7NS0HVQBT"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),storage=getStorage(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),storage=getStorage(app),functions=getFunctions(app,"europe-west1");
+const loginWithVkCall=httpsCallable(functions,"loginWithVk"),listVkLinkRequestsCall=httpsCallable(functions,"listVkLinkRequests"),approveVkLinkRequestCall=httpsCallable(functions,"approveVkLinkRequest"),rejectVkLinkRequestCall=httpsCallable(functions,"rejectVkLinkRequest");
 let me=null,profile=null,students={},requests={},history={},users={},events={},grades={},documents={},scheduleData={},registerMode=false,unsubs=[];
 const $=id=>document.getElementById(id), roleNames={admin:"Главный староста",teacher:"Классный руководитель",assistant:"Помощник старосты",deputy:"Заместитель старосты",pending:"Ожидает назначения",student:"Ученик"};
 const schoolPositions=["Главный староста","Заместитель старосты","Исполняющий обязанности старосты","Помощник старосты","Секретарь класса","Координатор класса","Ответственный за порядок","Дежурный по столовой","Ответственный за учебники","Ответственный за доску","Ответственный за расписание","Организатор мероприятий","Фотокорреспондент класса","Технический помощник","Ученик"];
@@ -415,6 +420,56 @@ function toast(s){$("toast").textContent=s;$("toast").style.display="block";setT
 function err(s){$("authError").textContent=s}
 window.toggleAuth=()=>{registerMode=!registerMode;$("authTitle").textContent=registerMode?"Регистрация аккаунта":"Вход в систему";$("authButton").textContent=registerMode?"Зарегистрироваться":"Войти";$("nameField").classList.toggle("hidden",!registerMode);$("authSwitch").textContent=registerMode?"Уже есть аккаунт? Войти":"Зарегистрироваться";err("")};
 window.authAction=async()=>{err("");let email=$("email").value.trim(),pass=$("password").value,name=$("displayName").value.trim();try{if(registerMode){if(!name)throw Error("Введите имя.");let c=await createUserWithEmailAndPassword(auth,email,pass);await set(ref(db,"users/"+c.user.uid),{displayName:name,role:"pending",createdAt:Date.now()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){err(friendly(e))}};
+window.startVkLogin=()=>{
+ const sdk=window.VKIDSDK;
+ if(!sdk){err("Не удалось загрузить VK ID. Обновите страницу и попробуйте ещё раз.");return}
+ try{
+  sdk.Config.init({app:54940506,redirectUrl:"https://rattower123.github.io/Myschool256/",responseMode:sdk.ConfigResponseMode.Callback,source:sdk.ConfigSource.LOWCODE,scope:""});
+  const container=$("vkOneTap");container.innerHTML="";
+  const oneTap=new sdk.OneTap();
+  oneTap.render({container,showAlternativeLogin:true,styles:{borderRadius:12,width:295}})
+   .on(sdk.WidgetEvents.ERROR,error=>err("Ошибка VK ID: "+(error?.message||"не удалось начать вход")))
+   .on(sdk.OneTapInternalEvents.LOGIN_SUCCESS,async payload=>{
+    try{
+     const data=await sdk.Auth.exchangeCode(payload.code,payload.device_id);
+     const accessToken=data?.access_token||data?.accessToken;
+     if(!accessToken)throw Error("VK ID не вернул токен доступа. Попробуйте ещё раз.");
+     const result=await loginWithVkCall({accessToken});
+     if(result.data?.status==="authorized"&&result.data.customToken){
+      await signInWithCustomToken(auth,result.data.customToken);
+     }else{
+      err("Заявка на привязку VK ID отправлена. Дождитесь подтверждения главного администратора.");
+     }
+    }catch(error){err("Не удалось завершить вход через VK ID: "+friendly(error))}
+   });
+ }catch(error){err("Не удалось открыть VK ID: "+friendly(error))}
+};
+window.loadVkRequests=async()=>{
+ if(profile?.role!=="admin"){toast("Только главный администратор может просматривать заявки");return}
+ const root=$("vkRequestsTable");if(!root)return;
+ root.innerHTML='<div class="empty">Загрузка заявок…</div>';
+ try{
+  const result=await listVkLinkRequestsCall({});
+  const rows=result.data?.requests||[];
+  if(!rows.length){root.innerHTML='<div class="empty">Новых заявок на привязку VK ID нет.</div>';return}
+  const accounts=list(users).filter(u=>u.role!=="pending");
+  root.innerHTML='<div class="tablewrap"><table><thead><tr><th>Профиль VK</th><th>Существующий аккаунт</th><th>Действия</th></tr></thead><tbody>'+rows.map(row=>{
+   const options=accounts.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.displayName||u.email||u.id)+' · '+esc(roleNames[u.role]||u.role)+'</option>').join("");
+   return '<tr><td><b>'+esc(row.displayName)+'</b><div class="small">VK ID: '+esc(row.vkId)+'</div></td><td><select id="vk-target-'+esc(row.vkId)+'"><option value="">Выберите аккаунт</option>'+options+'</select></td><td><button class="primary" type="button" onclick="approveVkRequest(\''+esc(row.vkId)+'\')">Подтвердить</button> <button class="soft" type="button" onclick="rejectVkRequest(\''+esc(row.vkId)+'\')">Отклонить</button></td></tr>';
+  }).join("")+'</tbody></table></div>';
+ }catch(error){root.innerHTML='<div class="empty">Не удалось загрузить заявки: '+esc(friendly(error))+'</div>'}
+};
+window.approveVkRequest=async vkId=>{
+ if(profile?.role!=="admin")return;
+ const uid=$("vk-target-"+vkId)?.value;
+ if(!uid){toast("Сначала выберите существующий аккаунт mySCHOOL");return}
+ if(!confirm("Привязать этот VK ID к выбранному аккаунту? Роль останется назначенной вами."))return;
+ try{await approveVkLinkRequestCall({vkId,uid});toast("VK ID привязан. Роль аккаунта не изменена.");await loadVkRequests()}catch(error){toast(friendly(error))}
+};
+window.rejectVkRequest=async vkId=>{
+ if(profile?.role!=="admin"||!confirm("Отклонить заявку на привязку VK ID?"))return;
+ try{await rejectVkLinkRequestCall({vkId});toast("Заявка отклонена");await loadVkRequests()}catch(error){toast(friendly(error))}
+};
 function friendly(e){let m=e.code||e.message;return ({ "auth/invalid-email":"Проверьте адрес электронной почты.","auth/weak-password":"Пароль должен содержать не менее 6 символов.","auth/email-already-in-use":"Этот адрес уже зарегистрирован.","auth/invalid-credential":"Неверная почта или пароль.","auth/network-request-failed":"Нет соединения с интернетом.","PERMISSION_DENIED":"Нет прав доступа. Проверьте правила Firebase."})[m]||m}
 onAuthStateChanged(auth,async user=>{cleanup();me=user;if(!user){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.add("hidden");return}try{let snap=await get(ref(db,"users/"+user.uid));profile=snap.val();if(!profile){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Профиль не найден. Выйдите и зарегистрируйтесь заново либо проверьте правила базы.");return}if(profile.role==="pending"){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Регистрация принята. Дождитесь, пока главный староста назначит вам роль.");return}if(!["admin","teacher","assistant","deputy","student"].includes(profile.role)){throw Error("Для аккаунта не назначена допустимая роль.")}$("authView").classList.add("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.remove("hidden");$("welcomeView").style.display="flex";$("welcomeName").textContent="Здравствуйте, "+(profile.displayName||user.email||"пользователь")+"!";$("landingAvatar").textContent=(profile.displayName||"7Б").trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("landingRole").textContent=(profile.position||roleNames[profile.role])+" · 7Б МАОУ СОШ № 3";$("userName").textContent=profile.displayName||"Профиль"; $("profileMenuName").textContent=profile.displayName||user.email;$("profileMenuRole").textContent=profile.position||roleNames[profile.role];$("roleLabel").textContent=profile.position||roleNames[profile.role];if($("railRole"))$("railRole").textContent=roleNames[profile.role];document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",profile.role!=="admin"));applyRoleNavigation();subscribe()}catch(e){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err(friendly(e))}});
 function cleanup(){unsubs.forEach(f=>f());unsubs=[]}
