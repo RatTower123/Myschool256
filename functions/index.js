@@ -71,7 +71,7 @@ exports.loginWithVk = onCall(async (request) => {
     return { status: "pending" };
   }
 
-  const uid = bindingSnap.val()?.uid;
+  const uid = bindingSnap.data()?.uid;
   if (typeof uid !== "string" || !uid) {
     throw new HttpsError("failed-precondition", "Привязка VK ID повреждена. Обратитесь к администратору.");
   }
