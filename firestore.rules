@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // VK link requests and bindings are accessed only by trusted Cloud Functions
+    // using the Firebase Admin SDK. Browser clients receive no direct access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
