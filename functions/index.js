@@ -17,11 +17,11 @@ async function getVkUser(accessToken) {
   }
 
   const response = await fetch(
-    "https://id.vk.ru/oauth2/user_info",
+    `https://id.vk.ru/oauth2/user_info?client_id=${encodeURIComponent(VK_APP_ID)}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ access_token: accessToken, client_id: VK_APP_ID })
+      body: new URLSearchParams({ access_token: accessToken })
     }
   );
 
@@ -30,13 +30,14 @@ async function getVkUser(accessToken) {
   }
 
   const data = await response.json();
-  const id = String(data.user_id || data.user?.user_id || "");
+  const user = data.user || data;
+  const id = String(user.user_id || user.id || "");
   if (!/^\d{1,30}$/.test(id)) {
     throw new HttpsError("unauthenticated", "Не удалось проверить профиль VK ID.");
   }
 
-  const firstName = String(data.first_name || "").slice(0, 80);
-  const lastName = String(data.last_name || "").slice(0, 80);
+  const firstName = String(user.first_name || "").slice(0, 80);
+  const lastName = String(user.last_name || "").slice(0, 80);
   return {
     id,
     displayName: [firstName, lastName].filter(Boolean).join(" ") || "Пользователь VK"
