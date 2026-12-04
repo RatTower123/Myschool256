@@ -150,6 +150,8 @@ main{padding:27px 24px 24px;max-width:1260px}
 .journal-mesh-table th,.journal-mesh-table td{border-right:1px solid #e9edf3;border-bottom:1px solid #e9edf3;text-align:center;padding:7px 5px;min-width:56px}
 .journal-mesh-table thead th{position:sticky;top:0;z-index:3;background:#f5f8fc;color:#526176;font-weight:650;height:55px}
 .journal-mesh-table th:first-child,.journal-mesh-table td:first-child{position:sticky;left:0;z-index:2;min-width:280px;width:280px;text-align:left;padding:10px 14px;background:#fff;white-space:nowrap}
+.journal-mesh-table tbody td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 4px rgba(25,45,75,.06)}
+.journal-mesh-table thead th:first-child{position:sticky;left:0;z-index:6;background:#f5f8fc}
 .journal-mesh-table thead th:first-child{z-index:5;background:#f5f8fc}
 .journal-mesh-table .student-index{width:36px;min-width:36px;color:#9aa5b4;text-align:center;padding:6px}
 .journal-mesh-table .date-head{min-width:54px;width:54px;max-width:60px}
@@ -676,6 +678,9 @@ window.saveBehaviorMark=async()=>{
 };
 window.renderGradebook=()=>{
  const root=$("gradebookTable");if(!root)return;
+ const oldWrap=root.querySelector(".journal-mesh-table-wrap");
+ const savedScrollLeft=oldWrap?oldWrap.scrollLeft:0;
+ const savedScrollTop=oldWrap?oldWrap.scrollTop:0;
  populateJournalSubjects();
  const q=($("gradeSearch")?.value||"").trim().toLowerCase();
  const month=currentJournalMonth(),[year,monthNo]=month.split("-").map(Number);
@@ -711,6 +716,8 @@ window.renderGradebook=()=>{
   return '<tr><td class="student-name"><b>'+esc(st.name||"")+'</b></td>'+cells+'</tr>';
  }).join("");
  root.innerHTML='<div class="journal-mesh-table-wrap"><table class="journal-mesh-table"><thead><tr><th>Список учащихся</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+ const newWrap=root.querySelector(".journal-mesh-table-wrap");
+ if(newWrap){newWrap.scrollLeft=savedScrollLeft;newWrap.scrollTop=savedScrollTop;}
 };
 const defaultSchedule=[
  {time:"08:30–09:15",lessons:["Математика","История","Физика","География","Обществознание"]},
