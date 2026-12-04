@@ -285,6 +285,7 @@ main{padding:27px 24px 24px;max-width:1260px}
 <div class="nav admin-only hidden" data-page="users"><span class="ico">♧</span> Кабинеты помощников</div>
 <div class="nav" data-page="events"><span class="ico">▣</span> События и календарь</div>
 <div class="nav" data-page="announcements"><span class="ico">▤</span> Объявления</div>
+<div class="nav" data-page="help"><span class="ico">❔</span> Помощь и обучение</div>
 
 <div class="nav" onclick="logout()"><span class="ico">↪</span> Выйти</div>
 </div></aside>
@@ -366,6 +367,30 @@ main{padding:27px 24px 24px;max-width:1260px}
 <section id="page-tasks" class="hidden"><div class="heading"><div><h1>Поручения класса</h1><div class="sub">Организационные задачи и ответственные</div></div><button class="primary" onclick="addClassTask()">＋ Добавить поручение</button></div><div class="section-intro">Используйте поручения для распределения организационной работы: подготовка кабинета, сбор предложений, оформление мероприятий. Не размещайте личные или чувствительные сведения.</div><div class="panel"><div id="classTasks"><div class="line-item"><div class="datebox">01<small>ДЕК</small></div><div class="line-copy"><b>Подготовить предложения к классному часу</b><p>Ответственный: староста · Статус: в работе</p></div><span class="tag">В работе</span></div><div class="line-item"><div class="datebox">03<small>ДЕК</small></div><div class="line-copy"><b>Согласовать идеи для мероприятия</b><p>Ответственный: помощник старосты · Статус: запланировано</p></div><span class="tag">План</span></div></div></div></section>
 <section id="page-materials" class="hidden"><div class="heading"><div><h1>Материалы и документы</h1><div class="sub">Общие файлы класса и полезные материалы</div></div></div><div class="panel"><div class="panel-head"><h2>Документы класса</h2><span class="small">PDF, Word, Excel, PowerPoint</span></div><div id="documentUploadArea" class="hidden"><div class="notice">Добавлять документы может главный староста. Не загружайте личные данные учеников, пароли и документы ограниченного доступа.</div><div class="doc-upload"><input id="documentTitle" type="text" placeholder="Название документа (необязательно)"><input id="documentFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.odt,.ods"><button class="primary" onclick="uploadDocument()">＋ Прикрепить документ</button></div></div><div id="documentsList"><div class="empty">Загрузка документов…</div></div></div><div class="tile-grid" style="margin-top:14px"><div class="action-tile"><div class="tile-icon">▤</div><b>Памятка старосты</b><small>Обязанности, коммуникация и организация работы класса.</small></div><div class="action-tile"><div class="tile-icon">▧</div><b>План классного часа</b><small>Структура подготовки и список организационных вопросов.</small></div><div class="action-tile"><div class="tile-icon">☷</div><b>Правила общения</b><small>Уважительное взаимодействие и бережное отношение к данным учеников.</small></div></div></section>
 <section id="page-announcements" class="hidden"><div class="heading"><div><h1>Объявления</h1><div class="sub">Информация и напоминания для класса</div></div><button class="primary" onclick="addAnnouncement()">＋ Новое объявление</button></div><div class="panel"><div id="announcementList"><div class="line-item"><div class="datebox">28<small>НОЯ</small></div><div class="line-copy"><b>Добро пожаловать в кабинет класса</b><p>Здесь будут собираться важные организационные объявления.</p></div><span class="tag">Информация</span></div></div></div></section>
+<section id="page-help" class="hidden">
+ <div class="heading"><div><div class="crumb">Дополнительно　›　Помощь</div><h1>Центр помощи mySCHOOL</h1><div class="sub">Пройди интерактивное обучение и научись пользоваться журналом и дневником.</div></div></div>
+ <div class="panel" style="padding:20px;margin-bottom:16px">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><span class="journal-eyebrow">ОБУЧАЮЩАЯ ИГРА</span><h2 style="margin:5px 0">Миссия: освоить журнал 7Б</h2><p class="small" style="margin:0">Выбери свою роль — задания будут соответствовать твоему кабинету.</p></div><div style="font-size:34px">🎓</div></div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin:18px 0">
+   <button type="button" class="primary" id="helpRoleStudent" onclick="startHelpGame('student')">Я ученик</button>
+   <button type="button" class="soft" id="helpRoleStaff" onclick="startHelpGame('staff')">Я староста / помощник / учитель</button>
+  </div>
+  <div id="helpGame" style="border:1px solid #e6edf6;border-radius:14px;padding:18px;background:#f8fbff">
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b id="helpGameTitle">Начни обучение</b><span id="helpGameProgress" class="small">0 из 5</span></div>
+   <div style="height:7px;background:#e6edf6;border-radius:99px;margin:12px 0 18px;overflow:hidden"><div id="helpGameBar" style="height:100%;width:0;background:#278bc5;transition:width .25s"></div></div>
+   <div id="helpGameBody"><p>В игре будут короткие ситуации из настоящего журнала: выбор предмета, просмотр оценок, посещаемость и сохранение отметок.</p><button class="primary" type="button" onclick="startHelpGame('student')">Начать как ученик →</button></div>
+   <div id="helpGameFeedback" aria-live="polite" style="margin-top:12px"></div>
+  </div>
+ </div>
+ <div class="panel" style="padding:20px"><h2 style="margin-top:0">Краткая инструкция</h2>
+  <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+   <div class="card"><div class="metric-label">Ученику</div><b>Мои оценки</b><p class="small">Открой вкладку «Мои оценки», выбери месяц и предмет. Ниже находится отдельная таблица посещаемости.</p></div>
+   <div class="card"><div class="metric-label">Сотруднику</div><b>Электронный журнал</b><p class="small">Переключай вкладки «Поведение по предметам» и «Посещаемость». В таблице нажми ячейку ученика и даты.</p></div>
+   <div class="card"><div class="metric-label">Сохранение</div><b>Подтверди отметку</b><p class="small">Выбери допустимую отметку в окне и нажми сохранение. Изменить или удалить можно через ту же ячейку.</p></div>
+  </div>
+  <p class="small" style="margin-bottom:0">Важно: ученики просматривают свои данные. Выставлять или изменять отметки могут только пользователи с соответствующими правами.</p>
+ </div>
+</section>
 <footer>Учебный проект mySCHOOL · Не является официальной частью ФГИС «Моя школа»</footer>
 </main>
 <aside class="rightRail">
@@ -510,7 +535,7 @@ window.addStudent=async()=>{let name=prompt("Имя ученика (исполь
 
 function applyRoleNavigation(){
  const isStudent=profile?.role==="student";
- document.querySelectorAll(".nav[data-page]").forEach(n=>n.classList.toggle("hidden",isStudent?n.dataset.page!=="mygrades":n.dataset.page==="mygrades"));
+ document.querySelectorAll(".nav[data-page]").forEach(n=>n.classList.toggle("hidden",isStudent?!["mygrades","help"].includes(n.dataset.page):n.dataset.page==="mygrades"));
  const home=$("page-home");if(home&&isStudent)home.classList.add("hidden");
  const myPage=$("page-mygrades");if(myPage&&!isStudent)myPage.classList.add("hidden");
  const usersButton=document.querySelector('#profileMenu button[onclick*="showPage(\'users\')"]');if(usersButton)usersButton.classList.toggle("hidden",isStudent||profile?.role!=="admin");
@@ -691,7 +716,37 @@ window.renderLandingDevice=()=>{const ua=navigator.userAgent||"";let browser="Б
 window.openLandingSection=page=>{window.enterCabinet();window.showPage(page)};
 window.enterCabinet=()=>{$("welcomeView").classList.add("hidden");$("welcomeView").style.display="none";$ ("appView").classList.remove("hidden");applyRoleNavigation();showPage(profile?.role==="student"?"mygrades":"home")};
 
-window.showPage=p=>{if(profile?.role==="student"&&p!=="mygrades")p="mygrades";document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));let target=$("page-"+p);if(target)target.classList.remove("hidden");document.querySelectorAll(".nav[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(["home","students","journal","requests","users","events","stats","mygrades"].includes(p))renderAll();window.scrollTo({top:0,behavior:"smooth"})};
+
+// Интерактивное обучение: вопросы работают локально и не меняют реальные оценки.
+const helpLessons={
+ student:[
+  {q:"Где ученик смотрит свои оценки?",a:["В разделе «Мои оценки»","В кабинете помощников","В списке учеников"],c:0,tip:"Открой «Мои оценки» — там собраны только твои отметки."},
+  {q:"Как посмотреть оценки за другой месяц?",a:["Поменять месяц в фильтре","Создать новую заявку","Нажать «Выйти»"],c:0,tip:"Используй поле «Месяц» над таблицей."},
+  {q:"Как отфильтровать оценки по предмету?",a:["Выбрать предмет в списке","Нажать на своё имя","Открыть расписание"],c:0,tip:"Фильтр предмета находится над таблицей оценок."},
+  {q:"Где посмотреть пропуски и отметки посещаемости?",a:["В блоке «Посещаемость» ниже оценок","В объявлениях","В списке документов"],c:0,tip:"На странице есть отдельная таблица посещаемости."},
+  {q:"Что делать, если данные не отображаются или аккаунт не связан с учеником?",a:["Обратиться к главному старосте/администратору","Создать второй аккаунт наугад","Попросить другого ученика войти"],c:0,tip:"Связать аккаунт с записью ученика может администратор."}
+ ],
+ staff:[
+  {q:"Где находится таблица для выставления отметок?",a:["Электронный журнал","Мои оценки","Объявления"],c:0,tip:"Открой «Электронный журнал»."},
+  {q:"Как переключиться с поведения на посещаемость?",a:["Нажать вкладку «Посещаемость»","Изменить месяц","Открыть профиль"],c:0,tip:"Две вкладки находятся над таблицей журнала."},
+  {q:"Как открыть форму для отметки?",a:["Нажать ячейку на пересечении ученика и даты","Нажать на заголовок сайта","Обновить браузер"],c:0,tip:"Выбирай нужного ученика и дату прямо в таблице."},
+  {q:"Что нужно сделать после выбора отметки?",a:["Нажать кнопку сохранения в окне","Закрыть страницу","Перейти в расписание"],c:0,tip:"Отметка сохранится в базе и станет видна в журнале."},
+  {q:"Можно ли удалять отметки без проверки?",a:["Нет, сначала убедиться, что выбрана правильная запись","Да, любые отметки подряд","Удалять можно только оценки 5"],c:0,tip:"Изменяй данные внимательно: удаление влияет на отображение в дневнике."}
+ ]
+};
+let helpRole="student",helpStep=0,helpScore=0,helpAnswered=false;
+window.startHelpGame=role=>{helpRole=role;helpStep=0;helpScore=0;helpAnswered=false;$("helpRoleStudent").className=role==="student"?"primary":"soft";$("helpRoleStaff").className=role==="staff"?"primary":"soft";renderHelpQuestion()};
+function renderHelpQuestion(){
+ const items=helpLessons[helpRole],total=items.length;
+ $("helpGameProgress").textContent=Math.min(helpStep,total)+" из "+total;
+ $("helpGameBar").style.width=(helpStep/total*100)+"%";
+ if(helpStep>=total){$("helpGameTitle").textContent="Миссия выполнена!";$("helpGameBody").innerHTML='<div style="font-size:32px">🏆</div><h3>Отличная работа!</h3><p>Правильных ответов: '+helpScore+' из '+total+'. Ты прошёл обучение по '+(helpRole==="student"?"дневнику ученика":"журналу сотрудников")+'.</p><button class="primary" type="button" onclick="startHelpGame(helpRole)">Пройти ещё раз</button>'; $("helpGameFeedback").textContent="";return}
+ const item=items[helpStep];$("helpGameTitle").textContent="Задание "+(helpStep+1);helpAnswered=false;$("helpGameFeedback").textContent="";
+ $("helpGameBody").innerHTML='<h3 style="margin:0 0 14px">'+item.q+'</h3><div style="display:grid;gap:9px">'+item.a.map((a,i)=>'<button type="button" class="soft" style="text-align:left;white-space:normal" onclick="answerHelpGame('+i+')">'+String.fromCharCode(65+i)+'. '+a+'</button>').join("")+'</div>';
+}
+window.answerHelpGame=index=>{if(helpAnswered)return;helpAnswered=true;const item=helpLessons[helpRole][helpStep],buttons=$("helpGameBody").querySelectorAll("button");buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c){b.style.background="#e7f7ed";b.style.borderColor="#75bd8d"}else if(i===index){b.style.background="#fff0ee";b.style.borderColor="#e39a91"}});const correct=index===item.c;if(correct)helpScore++;$("helpGameFeedback").innerHTML='<div style="padding:12px;border-radius:10px;background:'+(correct?"#eaf7ef":"#fff7e8")+'"><b>'+(correct?"Верно! +1 балл":"Пока неверно — попробуй запомнить")+'</b><p style="margin:5px 0 0">'+item.tip+'</p><button class="primary" type="button" style="margin-top:10px" onclick="helpStep++;renderHelpQuestion()">'+(helpStep===helpLessons[helpRole].length-1?"Завершить":"Следующее задание →")+'</button></div>';};
+
+window.showPage=p=>{if(profile?.role==="student"&&!["mygrades","help"].includes(p))p="mygrades";document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));let target=$("page-"+p);if(target)target.classList.remove("hidden");document.querySelectorAll(".nav[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(["home","students","journal","requests","users","events","stats","mygrades"].includes(p))renderAll();window.scrollTo({top:0,behavior:"smooth"})};
 document.querySelectorAll(".nav[data-page]").forEach(x=>x.addEventListener("click",()=>showPage(x.dataset.page)));
 window.logout=()=>signOut(auth);
 </script>
