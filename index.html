@@ -212,7 +212,24 @@ main{padding:27px 24px 24px;max-width:1260px}
 .mesh-wordmark .brand-icon{width:25px;height:25px;border-radius:7px}
 .logo{display:flex;align-items:center;gap:8px}
 .logo .brand-icon{width:29px;height:29px;border-radius:8px}
-.library-top-link{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:7px 10px;border-radius:8px;white-space:nowrap}.library-top-link:hover{background:#edf4ff;color:#2459a8}@media(max-width:900px){.topnav .library-top-link{display:inline-flex;align-items:center}}.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.library-card{display:flex;align-items:flex-start;gap:13px;width:100%;padding:16px;text-align:left;text-decoration:none;color:inherit;background:#fff;border:1px solid #e3eaf4;border-radius:12px;box-shadow:0 2px 8px #183b7008;transition:.15s}.library-card:hover{border-color:#9bbce9;box-shadow:0 5px 16px #183b7014;transform:translateY(-1px)}.library-card>div{flex:1;min-width:0}.library-card b{display:block;color:#1c2a40;font-size:14px}.library-card p{font-size:12px;line-height:1.5;color:#687995;margin:6px 0}.library-card small{font-size:11px;color:#3976c9}.library-icon{font-size:27px;line-height:1.2}.library-arrow{margin-left:auto;color:#3976c9;font-size:18px}.library-action{font-family:inherit;cursor:pointer}.library-filter.active{background:#1767c6;color:#fff}@media(max-width:600px){.library-grid{grid-template-columns:1fr}.library-card{padding:13px}}\n</style>\n</head>
+.library-top-link{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:7px 10px;border-radius:8px;white-space:nowrap}.library-top-link:hover{background:#edf4ff;color:#2459a8}@media(max-width:900px){.topnav .library-top-link{display:inline-flex;align-items:center}}.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.library-card{display:flex;align-items:flex-start;gap:13px;width:100%;padding:16px;text-align:left;text-decoration:none;color:inherit;background:#fff;border:1px solid #e3eaf4;border-radius:12px;box-shadow:0 2px 8px #183b7008;transition:.15s}.library-card:hover{border-color:#9bbce9;box-shadow:0 5px 16px #183b7014;transform:translateY(-1px)}.library-card>div{flex:1;min-width:0}.library-card b{display:block;color:#1c2a40;font-size:14px}.library-card p{font-size:12px;line-height:1.5;color:#687995;margin:6px 0}.library-card small{font-size:11px;color:#3976c9}.library-icon{font-size:27px;line-height:1.2}.library-arrow{margin-left:auto;color:#3976c9;font-size:18px}.library-action{font-family:inherit;cursor:pointer}.library-filter.active{background:#1767c6;color:#fff}@media(max-width:600px){.library-grid{grid-template-columns:1fr}.library-card{padding:13px}}\n
+/* Расширенный журнал и виджеты рабочего стола */
+@media(min-width:1121px){body:has(#page-journal:not(.hidden)) .shell{grid-template-columns:230px minmax(0,1fr)}body:has(#page-journal:not(.hidden)) .rightRail{display:none}body:has(#page-journal:not(.hidden)) main{max-width:none;padding-left:22px;padding-right:22px}}
+#page-journal .journal-mesh-panel{width:100%;max-width:none}
+#page-journal .journal-mesh-table-wrap{width:100%;max-height:74vh;overflow:auto}
+#page-journal .journal-mesh-table{width:100%;min-width:1100px;table-layout:fixed}
+#page-journal .journal-mesh-table th:first-child,#page-journal .journal-mesh-table td:first-child{width:260px;min-width:260px}
+#page-journal .journal-mesh-table .date-head,#page-journal .journal-mesh-table .grade-cell{width:62px;min-width:62px}
+.dashboard-extra{grid-template-columns:1fr 1fr 1fr;align-items:stretch}
+.dashboard-calendar{display:flex;align-items:center;gap:14px;min-height:105px}
+.dashboard-date-icon{width:62px;height:66px;flex:0 0 62px;border:1px solid #e2ebf6;border-radius:10px;background:#f2f7fd;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2868b5}
+.dashboard-date-icon b{font-size:27px;line-height:1.1}.dashboard-date-icon span{font-size:10px;text-transform:uppercase;font-weight:700;margin-top:4px}
+.dashboard-calendar p{font-size:11px;color:#8290a3;line-height:1.45;margin:5px 0 0}
+.dashboard-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dashboard-shortcuts button{font-size:11px;padding:10px 7px}
+.dashboard-upcoming-item{padding:9px 0;border-bottom:1px solid #eef1f5}.dashboard-upcoming-item:last-child{border-bottom:0}.dashboard-upcoming-item b{font-size:12px}.dashboard-upcoming-item small{display:block;color:#8793a4;font-size:10px;margin-top:4px}
+@media(max-width:900px){.dashboard-extra{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.dashboard-extra{grid-template-columns:1fr}}
+</style>\n</head>
 <body>
 <div id="authView" class="authbg">
  <div class="authwrap">
@@ -318,6 +335,11 @@ main{padding:27px 24px 24px;max-width:1260px}
   <div class="line-item"><div class="datebox">01<small>ДЕК</small></div><div class="line-copy"><b>Планирование недели</b><p>Предложения по мероприятиям можно передать старосте.</p></div></div>
   <button class="soft" style="width:100%;margin-top:8px" onclick="showPage('tasks')">Перейти к поручениям</button>
  </div></div>
+</div>
+<div class="workspace-grid dashboard-extra">
+ <div class="widget"><div class="widget-title"><span>Календарь класса</span><button class="soft" onclick="showPage('events')">Открыть →</button></div><div class="widget-body dashboard-calendar"><div class="dashboard-date-icon"><b id="dashboardDay">—</b><span id="dashboardMonth">—</span></div><div><b id="dashboardWeekday">Сегодня</b><p id="dashboardDateText">Планируйте важные даты и события класса.</p></div></div></div>
+ <div class="widget"><div class="widget-title"><span>Ближайшие события</span><button class="soft" onclick="showPage('events')">Все события →</button></div><div class="widget-body" id="dashboardUpcoming"><div class="empty">Загрузка событий…</div></div></div>
+ <div class="widget"><div class="widget-title"><span>Полезные сервисы</span></div><div class="widget-body dashboard-shortcuts"><button class="soft" onclick="showPage('library')">📚 Библиотека</button><button class="soft" onclick="showPage('timetable')">🗓 Расписание</button><button class="soft" onclick="showPage('materials')">📄 Документы</button><button class="soft" onclick="showPage('help')">❔ Помощь</button></div></div>
 </div>
 <div class="panel"><div class="panel-head"><h2>Разделы кабинета</h2><span class="small">Быстрый доступ</span></div><div class="tile-grid">
  <div class="action-tile" onclick="showPage('students')"><div class="tile-icon">♙</div><b>Список учеников</b><small>Состав класса и карточки участников</small></div>
@@ -541,7 +563,9 @@ function list(o){return Object.entries(o||{}).map(([id,v])=>({id,...v}))}
 function score(s){return Math.max(0,Math.min(100,Number(s.score??100)))}
 function state(s){return s>=80?["Хороший уровень","good"]:s>=50?["Требует внимания","mid"]:["Низкий показатель","low"]}
 function scoreHtml(s){let n=score(s),cl=n>=80?"":n>=50?"warn":"bad";return `<b>${n}/100</b><div class="bar ${cl}"><i style="width:${n}%"></i></div>`}
-function renderAll(){if(profile?.role==="student"){renderMyGrades();renderRequests();return}let ss=list(students),rr=list(requests),hh=list(history),avg=ss.length?Math.round(ss.reduce((a,s)=>a+score(s),0)/ss.length):0;
+
+function renderDashboardWidgets(){const now=new Date();const day=$("dashboardDay"),month=$("dashboardMonth"),weekday=$("dashboardWeekday"),dateText=$("dashboardDateText");if(day)day.textContent=now.getDate();if(month)month.textContent=now.toLocaleDateString("ru-RU",{month:"short"}).replace(".","");if(weekday)weekday.textContent=now.toLocaleDateString("ru-RU",{weekday:"long"});if(dateText)dateText.textContent=now.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})+" · Следите за событиями и расписанием 7Б.";const box=$("dashboardUpcoming");if(box){const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const upcoming=list(events).filter(e=>e.date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)&&new Date(e.date+"T00:00:00")>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);box.innerHTML=upcoming.length?upcoming.map(e=>'<div class="dashboard-upcoming-item"><b>'+esc(e.title||"Событие")+'</b><small>'+new Date(e.date+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"})+(e.time?" · "+esc(e.time):"")+'</small></div>').join(""):'<div class="empty">Ближайших событий пока нет</div>'}}
+function renderAll(){if(profile?.role==="student"){renderMyGrades();renderRequests();return}let ss=list(students),rr=list(requests),hh=list(history),avg=ss.length?Math.round(ss.reduce((a,s)=>a+score(s),0)/ss.length):0;renderDashboardWidgets();
 $("mStudents").textContent=ss.length; if($("classStudentCount"))$("classStudentCount").textContent=ss.length; if($("classRequestCount"))$("classRequestCount").textContent=rr.filter(r=>r.status==="pending").length;$("mAverage").textContent=avg;$("mPending").textContent=rr.filter(r=>r.status==="pending").length;$("mApproved").textContent=rr.filter(r=>r.status==="approved").length;
 $("mHigh").textContent=ss.filter(s=>score(s)>=80).length;$("mMid").textContent=ss.filter(s=>score(s)>=50&&score(s)<80).length;$("mLow").textContent=ss.filter(s=>score(s)<50).length;$("mAvg2").textContent=avg;
 $("recent").innerHTML=hh.length?historyTable(hh.sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,5)):'<div class="empty">Подтверждённых изменений пока нет</div>';
