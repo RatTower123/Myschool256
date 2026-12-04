@@ -633,6 +633,12 @@ window.renderGradebook=()=>{
  const monthGrades=list(grades).filter(g=>String(g.date||"").startsWith(month+"-")&&
   (kind==="behavior"?(g.kind==="behavior"||!g.kind)&&((g.subject||"Общее")===subject):g.kind===kind));
  const byKey={};monthGrades.forEach(g=>{byKey[g.studentId+"|"+g.date]=g});
+ // Посещаемость из отдельной вкладки показываем также во всех предметных журналах.
+ const attendanceByKey={};
+ if(kind==="behavior"){
+  list(grades).filter(g=>g.kind==="attendance"&&String(g.date||"").startsWith(month+"-"))
+   .forEach(g=>{attendanceByKey[g.studentId+"|"+g.date]=g});
+ }
  if($("journalStudentCount"))$("journalStudentCount").textContent=studentRows.length;
  if($("journalSubjectLabel"))$("journalSubjectLabel").textContent=kind==="behavior"?subject:"Посещаемость";
  if(!studentRows.length){root.innerHTML='<div class="journal-empty">Список учащихся пока пуст. Добавьте учеников в разделе «Мои классы».</div>';return}
@@ -642,7 +648,11 @@ window.renderGradebook=()=>{
    const g=byKey[st.id+"|"+d],v=g?String(g.value):"";
    const valid=kind==="attendance"?["Н","Б","У"].includes(v):behaviorMarks.includes(v);
    const cls=valid?"filled "+(["2","3","4","5"].includes(v)?"mark-"+v:"mark-att"):"";
-   return `<td class="grade-cell"><button type="button" class="journal-grade-btn ${cls}" title="Нажмите, чтобы внести или изменить отметку" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}')">${valid?esc(v):'＋'}</button></td>`;
+   const attendanceMark=attendanceByKey[st.id+"|"+d];
+   const attendanceBadge=attendanceMark
+    ?'<span class="attendance-sync-mark" title="Отметка из журнала посещаемости" style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-right:4px;padding:0 5px;border-radius:7px;background:#fff0e8;color:#b45309;font-size:11px;font-weight:800">'+esc(attendanceMark.value)+'</span>'
+    :'';
+   return `<td class="grade-cell">${attendanceBadge}<button type="button" class="journal-grade-btn ${cls}" title="Нажмите, чтобы внести или изменить отметку" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}')">${valid?esc(v):'＋'}</button></td>`;
   }).join("");
   return '<tr><td class="student-index">'+(i+1)+'</td><td><b>'+esc(st.name||"")+'</b></td>'+cells+'</tr>';
  }).join("");
