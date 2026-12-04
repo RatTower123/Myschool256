@@ -155,6 +155,9 @@ main{padding:27px 24px 24px;max-width:1260px}
 .journal-mesh-table .date-head{min-width:54px;width:54px;max-width:60px}
 .journal-mesh-table .date-head strong{display:block;font-size:13px;color:#34465e}.journal-mesh-table .date-head small{display:block;font-size:9px;color:#8995a6;margin-top:3px;text-transform:uppercase}
 .journal-mesh-table .grade-cell{padding:5px 4px;min-width:54px;width:54px;height:46px}
+.journal-mesh-table .grade-cell{vertical-align:middle;overflow:hidden}
+.grade-cell-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;width:100%}
+.attendance-sync-mark{max-width:100%;box-sizing:border-box;line-height:18px}
 .journal-grade-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:34px;padding:0;background:transparent;border:1px solid transparent;color:#4b5c72;border-radius:7px;font-weight:750;font-size:13px}
 .journal-grade-btn:hover{background:#edf4ff;border-color:#a9c5e8;color:#175da8}
 .journal-grade-btn.filled{background:#f2f6fb;border-color:#e3eaf3}
@@ -702,9 +705,9 @@ window.renderGradebook=()=>{
    const cls=valid?"filled "+(["2","3","4","5"].includes(v)?"mark-"+v:"mark-att"):"";
    const attendanceMark=attendanceByKey[st.id+"|"+d];
    const attendanceBadge=attendanceMark
-    ?'<span class="attendance-sync-mark" title="Отметка из журнала посещаемости" style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-right:4px;padding:0 5px;border-radius:7px;background:#fff0e8;color:#b45309;font-size:11px;font-weight:800">'+esc(attendanceMark.value)+'</span>'
+    ?'<span class="attendance-sync-mark" title="Отметка из журнала посещаемости" style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin:0;padding:0 4px;border-radius:6px;background:#fff0e8;color:#b45309;font-size:11px;font-weight:800">'+esc(attendanceMark.value)+'</span>'
     :'';
-   return `<td class="grade-cell">${attendanceBadge}<button type="button" class="journal-grade-btn ${cls}" title="Нажмите, чтобы внести или изменить отметку" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}')">${valid?esc(v):'＋'}</button></td>`;
+   return `<td class="grade-cell"><div class="grade-cell-content">${attendanceBadge}<button type="button" class="journal-grade-btn ${cls}" title="Нажмите, чтобы внести или изменить отметку" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}')">${valid?esc(v):'＋'}</button></div></td>`;
   }).join("");
   return '<tr><td class="student-name"><b>'+esc(st.name||"")+'</b></td>'+cells+'</tr>';
  }).join("");
