@@ -704,10 +704,9 @@ window.renderGradebook=()=>{
    const valid=kind==="attendance"?["Н","Б","У"].includes(v):behaviorMarks.includes(v);
    const cls=valid?"filled "+(["2","3","4","5"].includes(v)?"mark-"+v:"mark-att"):"";
    const attendanceMark=attendanceByKey[st.id+"|"+d];
-   const attendanceBadge=attendanceMark
-    ?'<span class="attendance-sync-mark" title="Отметка из журнала посещаемости" style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin:0;padding:0 4px;border-radius:6px;background:#fff0e8;color:#b45309;font-size:11px;font-weight:800">'+esc(attendanceMark.value)+'</span>'
-    :'';
-   return `<td class="grade-cell"><div class="grade-cell-content">${attendanceBadge}<button type="button" class="journal-grade-btn ${cls}" title="Нажмите, чтобы внести или изменить отметку" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}')">${valid?esc(v):'＋'}</button></div></td>`;
+   const shownValue=attendanceMark?String(attendanceMark.value):(valid?v:"");
+   const shownClass=attendanceMark?"filled mark-att":cls;
+   return `<td class="grade-cell"><div class="grade-cell-content"><button type="button" class="journal-grade-btn ${shownClass}" title="${attendanceMark?'Отметка о посещаемости':'Нажмите, чтобы внести или изменить отметку'}" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}')">${shownValue?esc(shownValue):'＋'}</button></div></td>`;
   }).join("");
   return '<tr><td class="student-name"><b>'+esc(st.name||"")+'</b></td>'+cells+'</tr>';
  }).join("");
