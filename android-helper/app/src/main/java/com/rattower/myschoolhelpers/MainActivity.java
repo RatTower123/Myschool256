@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
     }
     private void addInput(LinearLayout p,String label,EditText e){gap(p,14);p.addView(txt(label,12,ink,true));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(48));lp.topMargin=dp(5);p.addView(e,lp);}
     private void loadDataSync()throws Exception{
-        JSONObject x=get("grades.json");grades=x==null?new JSONObject():x;x=get("students.json");students=x==null?new JSONObject():x;
+        JSONObject x=get("grades.json");grades=x==null?new JSONObject():x;Iterator<String> gradeKeys=grades.keys();while(gradeKeys.hasNext()){String gradeId=gradeKeys.next();JSONObject grade=grades.optJSONObject(gradeId);if(grade!=null)grade.put("_id",gradeId);}x=get("students.json");students=x==null?new JSONObject():x;
         x=get("requests.json");requests=x==null?new JSONObject():x;x=get("history.json");history=x==null?new JSONObject():x;
         x=get("events.json");events=x==null?new JSONObject():x;x=get("documents.json");documents=x==null?new JSONObject():x;
         x=get("schedule/rows.json");schedule=x==null?new JSONObject():x;
@@ -247,7 +247,7 @@ public class MainActivity extends Activity {
     }
     private void saveMark(String id,JSONObject data){io.execute(()->{try{if(id==null)post(DB+"grades.json?auth="+enc(idToken),data);else patch("grades/"+id+".json",data);loadDataSync();main.post(()->{toast("Запись сохранена и синхронизирована");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}
     private void editMark(JSONObject g){String sid=g.optString("studentId","");journalMode="attendance".equals(g.optString("kind"))?"Посещаемость":"Поведение";markDialog(sid,g);}
-    private void deleteMark(JSONObject g){new AlertDialog.Builder(this).setTitle("Удалить запись?").setMessage("Она исчезнет из общего журнала сайта и приложения.").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->io.execute(()->{try{delete("grades/"+g.optString("_id")+".json");loadDataSync();main.post(()->{toast("Запись удалена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}})).show();}
+    private void deleteMark(JSONObject g){String recordId=g==null?"":g.optString("_id","");if(recordId.trim().isEmpty()){toast("Не удалось определить ID записи. Удаление отменено, журнал не затронут.");return;}new AlertDialog.Builder(this).setTitle("Удалить запись?").setMessage("Она исчезнет из общего журнала сайта и приложения.").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->io.execute(()->{try{delete("grades/"+recordId+".json");loadDataSync();main.post(()->{toast("Запись удалена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}})).show();}
     private void renderPoints(){
         content.addView(txt("Баллы класса",18,ink,true));double sum=0;int n=0;Iterator<String>it=students.keys();while(it.hasNext()){JSONObject s=students.optJSONObject(it.next());if(s!=null){sum+=s.optDouble("score",100);n++;}}
         card("Средний балл класса",n==0?"—":Math.round(sum/n)+" / 100");addAction("+ Замечание или заявка",this::newRequest);
