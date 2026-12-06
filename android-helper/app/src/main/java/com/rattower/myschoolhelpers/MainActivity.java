@@ -141,17 +141,92 @@ public class MainActivity extends Activity {
     }
     private void markDialog(String studentId,JSONObject existing){markDialog(studentId,existing,null);}
     private void markDialog(String studentId,JSONObject existing,String selectedDate){
-        JSONObject st=students.optJSONObject(studentId);String student=st==null?"Ученик":st.optString("name","Ученик");boolean attendance="Посещаемость".equals(journalMode);String[] marks=attendance?new String[]{"Н","Б","У"}:new String[]{"2","3","4","5","Н","Б","У"};
-        LinearLayout box=col();box.setPadding(dp(16),dp(6),dp(16),0);EditText date=edit("Дата ГГГГ-ММ-ДД");String initialDate=existing!=null?existing.optString("date",""):selectedDate!=null?selectedDate:new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());date.setText(initialDate);box.addView(date);
-        Spinner sub=new Spinner(this);sub.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,subjects));sub.setSelection(Math.max(0,Arrays.asList(subjects).indexOf(existing==null?subject:existing.optString("subject","Общее"))));if(!attendance){gap(box,8);box.addView(txt("Предмет",12,muted,true));box.addView(sub);}
-        Spinner mark=new Spinner(this);mark.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,marks));if(existing!=null){int ix=Arrays.asList(marks).indexOf(existing.optString("value",""));mark.setSelection(Math.max(0,ix));}gap(box,8);box.addView(txt("Отметка",12,muted,true));box.addView(mark);
-        EditText comment=edit("Комментарий или замечание (необязательно)");comment.setSingleLine(false);comment.setMinLines(2);if(existing!=null)comment.setText(existing.optString("comment",""));gap(box,8);box.addView(comment);
-        new AlertDialog.Builder(this).setTitle((attendance?"Посещаемость":"Оценка / поведение")+" · "+student).setView(box).setNegativeButton("Отмена",null).setPositiveButton("Сохранить",(d,w)->{
-            String dt=date.getText().toString().trim();if(!dt.matches("\\d{4}-\\d{2}-\\d{2}")){toast("Укажите дату в формате ГГГГ-ММ-ДД");return;}
-            String val=marks[mark.getSelectedItemPosition()],subj=attendance?"":subjects[sub.getSelectedItemPosition()];
-            JSONObject payload=new JSONObject();try{payload.put("studentId",studentId);payload.put("studentName",student);payload.put("date",dt);payload.put("value",val);payload.put("comment",comment.getText().toString().trim());payload.put("kind",attendance?"attendance":"behavior");if(!attendance)payload.put("subject",subj);payload.put("createdAt",System.currentTimeMillis());payload.put("createdBy",uid);payload.put("createdByName",displayName);}catch(Exception ignored){}
+        JSONObject st=students.optJSONObject(studentId);
+        String student=st==null?"Ученик":st.optString("name",st.optString("fullName","Ученик"));
+        boolean attendance="Посещаемость".equals(journalMode);
+        String[] marks=attendance?new String[]{"Н","Б","У"}:new String[]{"2","3","4","5","Н","Б","У"};
+        String initialDate=existing!=null?existing.optString("date",""):selectedDate!=null?selectedDate:new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());
+
+        LinearLayout box=col();
+        box.setPadding(dp(18),dp(8),dp(18),dp(4));
+        box.setBackgroundColor(Color.WHITE);
+
+        LinearLayout studentCard=col();
+        studentCard.setPadding(dp(14),dp(13),dp(14),dp(13));
+        studentCard.setBackground(shape(Color.rgb(242,247,253),14));
+        studentCard.addView(txt(attendance?"ПОСЕЩАЕМОСТЬ":"ЭЛЕКТРОННЫЙ ЖУРНАЛ",10,blue,true));
+        TextView studentTitle=txt(student,19,ink,true);
+        LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(-1,-2);stp.topMargin=dp(4);studentCard.addView(studentTitle,stp);
+        TextView studentHint=txt(attendance?"Отметьте статус присутствия":"Выберите оценку или отметку поведения",12,muted,false);
+        LinearLayout.LayoutParams shp=new LinearLayout.LayoutParams(-1,-2);shp.topMargin=dp(3);studentCard.addView(studentHint,shp);
+        box.addView(studentCard);
+
+        gap(box,14);
+        box.addView(txt("ДАТА ЗАПИСИ",10,muted,true));
+        EditText date=edit("ГГГГ-ММ-ДД");date.setText(initialDate);
+        LinearLayout.LayoutParams dateLp=new LinearLayout.LayoutParams(-1,dp(47));dateLp.topMargin=dp(6);box.addView(date,dateLp);
+
+        Spinner sub=new Spinner(this);
+        sub.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,subjects));
+        String selectedSubject=existing==null?subject:existing.optString("subject","Общее");
+        sub.setSelection(Math.max(0,Arrays.asList(subjects).indexOf(selectedSubject)));
+        if(!attendance){
+            gap(box,13);box.addView(txt("ПРЕДМЕТ",10,muted,true));
+            LinearLayout.LayoutParams subLp=new LinearLayout.LayoutParams(-1,dp(46));subLp.topMargin=dp(3);box.addView(sub,subLp);
+        }
+
+        gap(box,13);
+        box.addView(txt(attendance?"СТАТУС":"ОЦЕНКА ИЛИ ОТМЕТКА",10,muted,true));
+        String initialMark=existing==null?marks[0]:existing.optString("value",marks[0]);
+        final String[] chosen={Arrays.asList(marks).contains(initialMark)?initialMark:marks[0]};
+        LinearLayout choices=col();
+        int perRow=marks.length==7?4:3;
+        for(int i=0;i<marks.length;i+=perRow){
+            LinearLayout line=row();
+            for(int j=i;j<Math.min(i+perRow,marks.length);j++){
+                final String value=marks[j];
+                TextView chip=txt(value,17,markColor(value),true);
+                chip.setGravity(Gravity.CENTER);
+                chip.setBackground(shape(value.equals(chosen[0])?markBackground(value):Color.rgb(246,248,251),11));
+                LinearLayout.LayoutParams chipLp=new LinearLayout.LayoutParams(0,dp(48),1);
+                chipLp.setMargins(0,0,dp(7),dp(7));line.addView(chip,chipLp);
+                chip.setOnClickListener(v->{chosen[0]=value;for(int k=0;k<choices.getChildCount();k++){LinearLayout rr=(LinearLayout)choices.getChildAt(k);for(int z=0;z<rr.getChildCount();z++){TextView c=(TextView)rr.getChildAt(z);String val=c.getText().toString();c.setBackground(shape(val.equals(chosen[0])?markBackground(val):Color.rgb(246,248,251),11));c.setTextColor(markColor(val));}}});
+            }
+            choices.addView(line);
+        }
+        box.addView(choices);
+
+        gap(box,6);
+        box.addView(txt("КОММЕНТАРИЙ",10,muted,true));
+        EditText comment=edit("Добавить комментарий или замечание");
+        comment.setSingleLine(false);comment.setMinLines(2);comment.setGravity(Gravity.TOP|Gravity.START);
+        comment.setPadding(dp(12),dp(10),dp(12),dp(10));
+        if(existing!=null)comment.setText(existing.optString("comment",""));
+        LinearLayout.LayoutParams commentLp=new LinearLayout.LayoutParams(-1,dp(76));commentLp.topMargin=dp(6);box.addView(comment,commentLp);
+
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Новая запись").setView(box)
+            .setNegativeButton("Отмена",null).setPositiveButton("Сохранить",null).create();
+        dialog.show();
+        dialog.getWindow().setBackgroundDrawable(shape(Color.WHITE,18));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(blue);
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(muted);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String dt=date.getText().toString().trim();
+            if(!dt.matches("\\d{4}-\\d{2}-\\d{2}")){date.setError("Формат: ГГГГ-ММ-ДД");return;}
+            String val=chosen[0],subj=attendance?"":subjects[sub.getSelectedItemPosition()];
+            JSONObject payload=new JSONObject();
+            try{
+                payload.put("studentId",studentId);payload.put("studentName",student);
+                payload.put("date",dt);payload.put("value",val);
+                payload.put("comment",comment.getText().toString().trim());
+                payload.put("kind",attendance?"attendance":"behavior");
+                if(!attendance)payload.put("subject",subj);
+                payload.put("createdAt",System.currentTimeMillis());
+                payload.put("createdBy",uid);payload.put("createdByName",displayName);
+            }catch(Exception ignored){}
+            dialog.dismiss();
             saveMark(existing==null?null:existing.optString("_id",null),payload);
-        }).show();
+        });
     }
     private void saveMark(String id,JSONObject data){io.execute(()->{try{if(id==null)post(DB+"grades.json?auth="+enc(idToken),data);else patch("grades/"+id+".json",data);loadDataSync();main.post(()->{toast("Запись сохранена и синхронизирована");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}
     private void editMark(JSONObject g){String sid=g.optString("studentId","");journalMode="attendance".equals(g.optString("kind"))?"Посещаемость":"Поведение";markDialog(sid,g);}
