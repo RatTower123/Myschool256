@@ -204,12 +204,29 @@ public class MainActivity extends Activity {
         if(existing!=null)comment.setText(existing.optString("comment",""));
         LinearLayout.LayoutParams commentLp=new LinearLayout.LayoutParams(-1,dp(76));commentLp.topMargin=dp(6);box.addView(comment,commentLp);
 
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Новая запись").setView(box)
-            .setNegativeButton("Отмена",null).setPositiveButton("Сохранить",null).create();
+        AlertDialog.Builder dialogBuilder=new AlertDialog.Builder(this)
+            .setTitle(existing==null?"Новая запись":"Изменение записи")
+            .setView(box)
+            .setNegativeButton("Отмена",null)
+            .setPositiveButton("Сохранить",null);
+        if(existing!=null)dialogBuilder.setNeutralButton("Удалить запись",null);
+        AlertDialog dialog=dialogBuilder.create();
         dialog.show();
         dialog.getWindow().setBackgroundDrawable(shape(Color.WHITE,18));
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(blue);
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(muted);
+        if(existing!=null){
+            Button remove=dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+            remove.setTextColor(Color.rgb(205,55,65));
+            remove.setOnClickListener(v->new AlertDialog.Builder(this)
+                .setTitle("Удалить запись?")
+                .setMessage("Запись будет удалена из общего журнала сайта и приложения.")
+                .setNegativeButton("Отмена",null)
+                .setPositiveButton("Удалить",(confirm,which)->{
+                    dialog.dismiss();
+                    deleteMark(existing);
+                }).show());
+        }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String dt=date.getText().toString().trim();
             if(!dt.matches("\\d{4}-\\d{2}-\\d{2}")){date.setError("Формат: ГГГГ-ММ-ДД");return;}
