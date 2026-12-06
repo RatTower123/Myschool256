@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход — mySCHOOL</title>
+<meta name="theme-color" content="#ffffff">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#243247;font:15px Arial,"Segoe UI",sans-serif;min-height:100vh}
+.header{height:64px;background:#fff;border-bottom:1px solid #e1e8f0;display:flex;align-items:center;padding:0 max(22px,calc((100vw - 1060px)/2));gap:12px}
+.mark{width:38px;height:38px;border-radius:10px;background:#e8f1fc;color:#2164ae;display:grid;place-items:center;font-size:21px;font-weight:800}
+.brand{font-size:20px;font-weight:700;color:#245d9f}.brand small{display:block;font-size:11px;font-weight:400;color:#75859a;margin-top:3px}
+main{width:min(980px,calc(100% - 32px));margin:54px auto;display:grid;grid-template-columns:minmax(0,440px) minmax(230px,1fr);gap:30px;align-items:start}
+.card,.info{background:#fff;border:1px solid #e1e8f0;border-radius:12px;box-shadow:0 5px 22px #24364b0b}
+.card{padding:32px}.eyebrow{font-size:12px;color:#52769e;margin-bottom:12px}.card h1{font-size:25px;font-weight:600;margin:0 0 8px}.desc{font-size:13px;color:#718096;line-height:1.5;margin:0 0 25px}
+label{display:block;font-size:13px;font-weight:600;color:#43536a;margin:16px 0 7px}input{width:100%;height:48px;border:1px solid #cbd6e3;border-radius:6px;padding:0 13px;font-size:15px;background:#fff;color:#243247}input:focus{outline:2px solid #a9c8ec;border-color:#3778bd}
+button{width:100%;height:48px;border:0;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer;margin-top:19px}.primary{background:#2167b2;color:#fff}.primary:disabled{opacity:.6}.secondary{background:#edf4fb;color:#235f9e;margin-top:11px}.switch{border:0;background:transparent;color:#2167b2;font-size:13px;margin-top:13px;height:auto;padding:8px}
+.error{display:none;margin-top:14px;padding:11px 12px;border-radius:6px;background:#fff0f0;color:#a33d48;font-size:12px;line-height:1.4}.fine{font-size:11px;color:#8794a5;line-height:1.5;margin-top:20px}
+.info{padding:25px 26px}.shield{width:43px;height:43px;border-radius:50%;background:#edf5ff;color:#276bb3;display:grid;place-items:center;font-size:21px;margin-bottom:15px}.info h2{font-size:17px;margin:0 0 9px}.info p{font-size:13px;line-height:1.6;color:#718096;margin:0}.info ul{padding-left:18px;color:#718096;font-size:12px;line-height:1.8;margin:16px 0 0}
+#registerName{display:none}
+@media(max-width:720px){main{grid-template-columns:1fr;margin:25px auto}.info{display:none}.card{padding:25px 22px}.header{height:58px}.brand{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="header"><div class="mark">м</div><div class="brand">mySCHOOL<small>Личный кабинет класса</small></div></header>
+<main>
+<section class="card">
+<div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div>
+<h1 id="heading">Вход в mySCHOOL</h1>
+<p class="desc" id="subtitle">Войдите, чтобы перейти к своим инструментам и задачам класса.</p>
+<div id="registerName"><label for="name">Как к вам обращаться</label><input id="name" autocomplete="name" placeholder="Имя и фамилия"></div>
+<label for="email">Электронная почта</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com">
+<label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль">
+<button class="primary" id="submit">Войти</button>
+<button class="secondary" id="vk">Войти через VK ID</button>
+<button class="switch" id="toggle">Зарегистрироваться</button>
+<div class="error" id="error"></div>
+<div class="fine">mySCHOOL — независимый учебный проект. Это не официальный сайт государственных услуг. Доступ предоставляется участникам, зарегистрированным в системе.</div>
+</section>
+<aside class="info"><div class="shield">♧</div><h2>Безопасный вход</h2><p>Используйте свою учётную запись mySCHOOL. После входа откроется отдельный рабочий интерфейс приложения.</p><ul><li>Личный доступ к функциям класса</li><li>Роли назначаются администратором</li><li>Данные синхронизируются с порталом</li></ul></aside>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,set} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const cfg={apiKey:"AIzaSyCgg94UKKmOVaI49N3eo5rdJ8hbicAw69A",authDomain:"myschool-871fe.firebaseapp.com",databaseURL:"https://myschool-871fe-default-rtdb.firebaseio.com",projectId:"myschool-871fe",storageBucket:"myschool-871fe.firebasestorage.app",messagingSenderId:"545211462271",appId:"1:545211462271:web:9fce2c205699df6861054a"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getDatabase(app);
+const $=id=>document.getElementById(id);let registering=false;
+function showError(m){$("error").textContent=m;$("error").style.display="block"}
+function friendly(e){const c=e?.code||"";return c.includes("invalid-credential")?"Неверная почта или пароль.":c.includes("email-already-in-use")?"Этот адрес уже зарегистрирован.":c.includes("weak-password")?"Пароль слишком короткий.":c.includes("invalid-email")?"Проверьте адрес электронной почты.":e?.message||"Не удалось выполнить вход."}
+onAuthStateChanged(auth,u=>{if(u)location.replace("./")});
+$("toggle").onclick=()=>{registering=!registering;$("registerName").style.display=registering?"block":"none";$("heading").textContent=registering?"Создание аккаунта":"Вход в mySCHOOL";$("subtitle").textContent=registering?"Создайте учётную запись. После регистрации администратор назначит вам роль.":"Войдите, чтобы перейти к своим инструментам и задачам класса.";$("submit").textContent=registering?"Зарегистрироваться":"Войти";$("toggle").textContent=registering?"Уже есть аккаунт? Войти":"Зарегистрироваться";$("error").style.display="none"};
+$("submit").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; $("error").style.display="none";if(!email||!password){showError("Введите электронную почту и пароль.");return} $("submit").disabled=true;try{if(registering){const name=$("name").value.trim();if(!name)throw Error("Введите имя.");const c=await createUserWithEmailAndPassword(auth,email,password);await set(ref(db,"users/"+c.user.uid),{displayName:name,role:"pending",createdAt:Date.now()})}else await signInWithEmailAndPassword(auth,email,password);location.replace("./")}catch(e){showError(friendly(e))}finally{$("submit").disabled=false}};
+$("vk").onclick=()=>{showError("Вход через VK ID доступен на основном портале. Нажмите «Войти через VK ID» там.")};
+</script>
+</body></html>
