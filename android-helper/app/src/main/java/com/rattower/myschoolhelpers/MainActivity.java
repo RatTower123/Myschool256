@@ -24,7 +24,9 @@ public class MainActivity extends Activity {
     private final Handler main=new Handler(Looper.getMainLooper());
     private String idToken="",uid="",displayName="",role="",page="Главная",journalMode="Поведение",subject="Алгебра",journalMonth=new SimpleDateFormat("yyyy-MM",Locale.US).format(new Date());
     private JSONObject profile=new JSONObject(),grades=new JSONObject(),students=new JSONObject(),requests=new JSONObject(),history=new JSONObject(),events=new JSONObject(),documents=new JSONObject(),schedule=new JSONObject();
-    private LinearLayout root,content,nav,header;\n    private final ArrayList<HorizontalScrollView> journalScrolls=new ArrayList<>();\n    private boolean syncingJournalScroll=false;
+    private LinearLayout root,content,nav,header;
+    private final ArrayList<HorizontalScrollView> journalScrolls=new ArrayList<>();
+    private boolean syncingJournalScroll=false;
     private TextView pageTitle,pageSub,status;
     private final int blue=Color.rgb(43,112,198),ink=Color.rgb(37,51,73),muted=Color.rgb(111,126,146),bgColor=Color.rgb(243,246,250);
     private final String[] subjects={"Русский язык","Литература","Математика","Алгебра","Геометрия","История","Обществознание","География","Биология","Физика","Химия","Английский язык","Информатика","Физическая культура","Технология","Общее"};
