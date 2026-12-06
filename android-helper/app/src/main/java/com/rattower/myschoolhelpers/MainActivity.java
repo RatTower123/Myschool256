@@ -16,7 +16,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progress;
-    private static final String PORTAL_URL = "https://rattower123.github.io/Myschool256/";
+    private static final String PORTAL_URL = "https://rattower123.github.io/Myschool256/app-login.html";
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
