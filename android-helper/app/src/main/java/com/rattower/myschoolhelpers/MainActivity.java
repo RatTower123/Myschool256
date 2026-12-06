@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         TextView note=txt("Поведение: выберите предмет и нажмите на ячейку нужной даты. Посещаемость: Н — отсутствовал, Б — болел, У — уважительная причина.",11,muted,false);note.setPadding(dp(14),dp(12),dp(14),dp(12));panel.addView(note);
         LinearLayout tableHost=col();panel.addView(tableHost);search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence x,int st,int c,int a){}public void onTextChanged(CharSequence x,int st,int before,int count){buildJournalMatrix(tableHost,x.toString());}public void afterTextChanged(android.text.Editable e){}});
         buildJournalMatrix(tableHost,"");
-        LinearLayout legend=row();legend.setPadding(dp(14),dp(12),dp(14),dp(6));legend.setGravity(Gravity.CENTER_VERTICAL);legend.setWrapContentWidth(true);
+        LinearLayout legend=row();legend.setPadding(dp(14),dp(12),dp(14),dp(6));legend.setGravity(Gravity.CENTER_VERTICAL);
         for(String v:new String[]{"5","4","3","2","Н","Б","У"}){TextView chip=txt(v,11,("2".equals(v)?Color.rgb(180,60,53):("Н".equals(v)||"Б".equals(v)||"У".equals(v)?Color.rgb(138,91,22):blue)),true);chip.setGravity(Gravity.CENTER);chip.setBackground(shape(Color.rgb(241,246,251),6));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(29),dp(27));lp.setMargins(0,0,dp(6),0);legend.addView(chip,lp);}panel.addView(legend);
     }
     private void renderJournalTable(LinearLayout panel){renderPage();}
