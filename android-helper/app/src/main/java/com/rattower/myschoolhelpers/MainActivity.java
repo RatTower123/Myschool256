@@ -1,74 +1,167 @@
 package com.rattower.myschoolhelpers;
 
-import android.app.Activity;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
+import android.app.*;
+import android.os.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.View;
+import android.content.Intent;
+import android.net.Uri;
+import android.view.*;
 import android.widget.*;
 import org.json.*;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.concurrent.*;
 
 public class MainActivity extends Activity {
-    private static final String API_KEY = "AIzaSyCgg94UKKmOVaI49N3eo5rdJ8hbicAw69A";
-    private static final String DB = "https://myschool-871fe-default-rtdb.firebaseio.com/";
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
-    private final Handler main = new Handler(Looper.getMainLooper());
-    private String idToken = "", uid = "", displayName = "", role = "";
-    private JSONObject profile = new JSONObject(), grades = new JSONObject(), students = new JSONObject();
-    private LinearLayout root, content, nav;
-    private TextView title, subtitle;
-    private int blue = Color.rgb(38, 103, 180), ink = Color.rgb(35, 49, 69), muted = Color.rgb(112, 128, 148);
-    private String page = "Главная";
-
-    @Override public void onCreate(Bundle b) { super.onCreate(b); getWindow().setStatusBarColor(Color.WHITE); getWindow().setNavigationBarColor(Color.WHITE); getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR); showLogin(); }
-
-    private GradientDrawable bg(int color, int radius) { GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); return d; }
-    private int dp(int v) { return (int)(v*getResources().getDisplayMetrics().density); }
-    private TextView text(String s,int size,int color,boolean bold) { TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD); return t; }
-    private LinearLayout column() { LinearLayout l=new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
-    private LinearLayout row() { LinearLayout l=new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); l.setGravity(Gravity.CENTER_VERTICAL); return l; }
-    private void pad(View v,int a) { v.setPadding(dp(a),dp(a),dp(a),dp(a)); }
-    private void showLogin() {
-        root=column(); root.setBackgroundColor(Color.rgb(241,245,250)); ScrollView sc=new ScrollView(this); LinearLayout body=column(); body.setGravity(Gravity.CENTER_HORIZONTAL); body.setPadding(dp(24),dp(55),dp(24),dp(30));
-        TextView logo=text("mySCHOOL",27,blue,true); logo.setGravity(Gravity.CENTER); body.addView(logo); TextView cap=text("РАБОЧЕЕ ПРОСТРАНСТВО",11,muted,true); cap.setGravity(Gravity.CENTER); LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.topMargin=dp(8); body.addView(cap,cp);
-        LinearLayout card=column(); card.setBackground(bg(Color.WHITE,18)); card.setElevation(dp(3)); pad(card,22); LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,-2); clp.topMargin=dp(38); body.addView(card,clp);
-        card.addView(text("Вход для сотрудников",22,ink,true)); TextView desc=text("Для учителей и помощников класса",14,muted,false); LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,-2); dlp.topMargin=dp(7); card.addView(desc,dlp);
-        EditText email=field("Электронная почта",false); EditText pass=field("Пароль",true); addField(card,"Электронная почта",email); addField(card,"Пароль",pass);
-        Button login=button("Войти"); LinearLayout.LayoutParams blp=new LinearLayout.LayoutParams(-1,dp(50)); blp.topMargin=dp(20); card.addView(login,blp);
-        TextView note=text("Доступ открывается только аккаунтам с назначенной ролью учителя или помощника. Регистрация выполняется через основной портал mySCHOOL.",12,muted,false); note.setGravity(Gravity.CENTER); LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(-1,-2); nlp.topMargin=dp(20); body.addView(note,nlp);
-        TextView error=text("",13,Color.rgb(180,55,55),false); error.setGravity(Gravity.CENTER); card.addView(error);
-        login.setOnClickListener(v->{String e=email.getText().toString().trim(),p=pass.getText().toString(); if(e.isEmpty()||p.isEmpty()){error.setText("Введите почту и пароль.");return;} login.setEnabled(false); login.setText("Входим…"); error.setText(""); io.execute(()->{try{JSONObject auth=post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+API_KEY,new JSONObject().put("email",e).put("password",p).put("returnSecureToken",true)); idToken=auth.getString("idToken");uid=auth.getString("localId"); JSONObject prof=get("users/"+uid+".json"); if(prof==null||prof==JSONObject.NULL)throw new Exception("Профиль не найден. Сначала зарегистрируйтесь на основном портале."); profile=prof;role=prof.optString("role","pending");displayName=prof.optString("displayName",e); if(!allowed(role))throw new Exception("Доступ закрыт. В приложении могут работать только учителя и помощники. Ваша роль: "+roleLabel(role)); main.post(()->{loadData();showApp();});}catch(Exception ex){main.post(()->{error.setText(message(ex));login.setEnabled(true);login.setText("Войти");});}});});
-        sc.addView(body); root.addView(sc); setContentView(root);
+    private static final String API_KEY="AIzaSyCgg94UKKmOVaI49N3eo5rdJ8hbicAw69A";
+    private static final String DB="https://myschool-871fe-default-rtdb.firebaseio.com/";
+    private final ExecutorService io=Executors.newSingleThreadExecutor();
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private String idToken="",uid="",displayName="",role="",page="Главная",journalMode="Оценки",subject="Общее";
+    private JSONObject profile=new JSONObject(),grades=new JSONObject(),students=new JSONObject(),requests=new JSONObject(),history=new JSONObject(),events=new JSONObject(),documents=new JSONObject(),schedule=new JSONObject();
+    private LinearLayout root,content,nav,header;
+    private TextView pageTitle,pageSub,status;
+    private final int blue=Color.rgb(43,112,198),ink=Color.rgb(37,51,73),muted=Color.rgb(111,126,146),bgColor=Color.rgb(243,246,250);
+    private final String[] subjects={"Русский язык","Литература","Математика","Алгебра","Геометрия","История","Обществознание","География","Биология","Физика","Химия","Английский язык","Информатика","Физическая культура","Технология","Общее"};
+    @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(Color.WHITE);getWindow().setNavigationBarColor(Color.WHITE);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);showLogin();}
+    private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density);}
+    private GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+    private TextView txt(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
+    private LinearLayout col(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+    private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+    private void pad(View v,int n){v.setPadding(dp(n),dp(n),dp(n),dp(n));}
+    private Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(13);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setBackground(shape(blue,10));return b;}
+    private Button soft(String s){Button b=btn(s);b.setTextColor(blue);b.setBackground(shape(Color.rgb(231,240,251),10));return b;}
+    private EditText edit(String hint){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(14);e.setHint(hint);e.setPadding(dp(12),0,dp(12),0);e.setBackground(shape(Color.rgb(247,249,252),9));return e;}
+    private void gap(LinearLayout p,int h){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
+    private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+    private boolean allowed(){return "teacher".equals(role)||"assistant".equals(role)||"deputy".equals(role)||"admin".equals(role);}
+    private String roleName(){switch(role){case "teacher":return "Учитель";case "assistant":return "Помощник";case "deputy":return "Заместитель";case "admin":return "Администратор";default:return "Нет доступа";}}
+    private void showLogin(){
+        LinearLayout wrap=col();wrap.setGravity(Gravity.CENTER_HORIZONTAL);wrap.setBackgroundColor(bgColor);wrap.setPadding(dp(24),dp(48),dp(24),dp(24));
+        TextView logo=txt("mySCHOOL",29,blue,true);logo.setGravity(Gravity.CENTER);wrap.addView(logo);TextView cap=txt("РАБОЧЕЕ ПРОСТРАНСТВО СОТРУДНИКОВ",10,muted,true);cap.setGravity(Gravity.CENTER);wrap.addView(cap);
+        LinearLayout card=col();card.setBackground(shape(Color.WHITE,18));card.setElevation(dp(3));card.setPadding(dp(20),dp(20),dp(20),dp(20));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.topMargin=dp(35);wrap.addView(card,cp);
+        card.addView(txt("Вход в приложение",22,ink,true));gap(card,6);card.addView(txt("Только для учителей и помощников",13,muted,false));
+        EditText email=edit("Электронная почта"),pass=edit("Пароль");pass.setInputType(129);addInput(card,"Электронная почта",email);addInput(card,"Пароль",pass);
+        Button login=btn("Войти");LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(49));bp.topMargin=dp(18);card.addView(login,bp);TextView err=txt("",12,Color.RED,false);card.addView(err);
+        TextView note=txt("Используйте тот же аккаунт, что и на сайте mySCHOOL. Роль назначается администратором в основном портале.",12,muted,false);note.setGravity(Gravity.CENTER);LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-1,-2);np.topMargin=dp(22);wrap.addView(note,np);
+        login.setOnClickListener(v->{String e=email.getText().toString().trim(),p=pass.getText().toString();if(e.isEmpty()||p.isEmpty()){err.setText("Введите почту и пароль.");return;}login.setEnabled(false);login.setText("Входим…");io.execute(()->{try{JSONObject a=post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+API_KEY,new JSONObject().put("email",e).put("password",p).put("returnSecureToken",true));idToken=a.getString("idToken");uid=a.getString("localId");profile=get("users/"+uid+".json");if(profile==null)throw new Exception("Профиль не найден. Сначала войдите на сайте.");role=profile.optString("role","pending");displayName=profile.optString("displayName",e);if(!allowed())throw new Exception("Доступ закрыт. Ваша роль: "+role);loadDataSync();main.post(this::showApp);}catch(Exception ex){main.post(()->{err.setText(errorText(ex));login.setEnabled(true);login.setText("Войти");});}});});
+        ScrollView sc=new ScrollView(this);sc.addView(wrap);setContentView(sc);
     }
-    private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(15);e.setHint(hint);e.setPadding(dp(13),0,dp(13),0);e.setBackground(bg(Color.rgb(248,250,253),9));if(secret)e.setInputType(129);else e.setInputType(33);return e;}
-    private void addField(LinearLayout c,String label,EditText e){TextView l=text(label,13,ink,true);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(18);c.addView(l,lp);LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,dp(50));ep.topMargin=dp(7);c.addView(e,ep);}
-    private Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(Color.WHITE);b.setTextSize(15);b.setAllCaps(false);b.setBackground(bg(blue,10));return b;}
-    private boolean allowed(String r){return "teacher".equals(r)||"assistant".equals(r)||"deputy".equals(r)||"admin".equals(r);}
-    private String roleLabel(String r){switch(r){case "teacher":return "Учитель";case "assistant":return "Помощник";case "deputy":return "Заместитель";case "admin":return "Администратор";default:return "Не назначена";}}
-    private void loadData(){io.execute(()->{try{JSONObject g=get("grades.json");JSONObject s=get("students.json");grades=g==null?new JSONObject():g;students=s==null?new JSONObject():s;main.post(()->{if(content!=null)renderPage();});}catch(Exception ignored){}});}
-    private void showApp(){root=column();root.setBackgroundColor(Color.rgb(243,246,250));LinearLayout header=column();header.setBackgroundColor(Color.WHITE);header.setPadding(dp(20),dp(17),dp(20),dp(15));rowHeader(header);root.addView(header);ScrollView sc=new ScrollView(this);content=column();content.setPadding(dp(16),dp(17),dp(16),dp(22));sc.addView(content);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));nav=row();nav.setBackgroundColor(Color.WHITE);nav.setPadding(dp(5),dp(7),dp(5),dp(7));root.addView(nav);setContentView(root);renderPage();renderNav();}
-    private void rowHeader(LinearLayout h){LinearLayout r=row();ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.ic_launcher);mark.setScaleType(ImageView.ScaleType.CENTER_CROP);mark.setBackground(bg(Color.WHITE,10));r.addView(mark,new LinearLayout.LayoutParams(dp(42),dp(42)));LinearLayout c=column();c.setPadding(dp(11),0,0,0);c.addView(text("mySCHOOL",19,blue,true));c.addView(text("Панель сотрудников",11,muted,false));r.addView(c,new LinearLayout.LayoutParams(0,-2,1));TextView logout=text("Выйти",13,blue,true);logout.setOnClickListener(v->{idToken="";uid="";showLogin();});r.addView(logout);h.addView(r);title=text("Главная",22,ink,true);subtitle=text(displayName+" · "+roleLabel(role),12,muted,false);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(17);h.addView(title,tp);h.addView(subtitle);}
-    private void renderNav(){nav.removeAllViews();String[] items={"Главная","Журнал","Ученики","Документы","Профиль"};String[] icons={"⌂","▦","♙","▤","○"};for(int i=0;i<items.length;i++){final String item=items[i];LinearLayout cell=column();cell.setGravity(Gravity.CENTER);TextView ic=text(icons[i],19,item.equals(page)?blue:muted,true);ic.setGravity(Gravity.CENTER);TextView tx=text(item,10,item.equals(page)?blue:muted,item.equals(page));tx.setGravity(Gravity.CENTER);cell.addView(ic);cell.addView(tx);cell.setOnClickListener(v->{page=item;renderNav();renderPage();});nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));}}
-    private void card(LinearLayout parent,String heading,String body){LinearLayout c=column();c.setBackground(bg(Color.WHITE,15));c.setPadding(dp(16),dp(15),dp(16),dp(15));c.addView(text(heading,15,ink,true));TextView b=text(body,13,muted,false);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(7);c.addView(b,p);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(11);parent.addView(c,cp);}
-    private void renderPage(){if(content==null)return;content.removeAllViews();if("Главная".equals(page)){content.addView(text("Здравствуйте, "+displayName+"!",19,ink,true));TextView hint=text("Ваше рабочее пространство класса",13,muted,false);content.addView(hint);LinearLayout stats=row();stats.addView(stat("Оценки",String.valueOf(grades.length())));stats.addView(stat("Ученики",String.valueOf(students.length())));content.addView(stats);card(content,"Журнал","Просматривайте отметки и посещаемость класса. Данные загружаются из общей базы mySCHOOL.");card(content,"Задачи и объявления","Здесь будет отображаться рабочая информация, доступная вашей роли.");card(content,"Синхронизация","Приложение использует тот же аккаунт и базу данных, что и основной портал.");}
-        else if("Журнал".equals(page)){content.addView(text("Журнал класса",20,ink,true));content.addView(text("Записи из общей базы grades",12,muted,false));if(grades.length()==0)card(content,"Пока нет записей","В базе ещё нет оценок или посещаемости.");else{int shown=0;java.util.Iterator<String> it=grades.keys();while(it.hasNext()&&shown<100){String k=it.next();JSONObject g=grades.optJSONObject(k);if(g==null)continue;String val=g.optString("value","—");String who=g.optString("studentName","Ученик");String subj=g.optString("subject",g.optString("kind",""));String date=g.optString("date","");card(content,who+" · "+val,subj+"   "+date);shown++;}}}
-        else if("Ученики".equals(page)){content.addView(text("Ученики",20,ink,true));content.addView(text("Список из общей базы students",12,muted,false));if(students.length()==0)card(content,"Список пока пуст","Ученики появятся после загрузки данных.");else{int shown=0;java.util.Iterator<String> it=students.keys();while(it.hasNext()&&shown<150){String k=it.next();Object o=students.opt(k);String n=o instanceof JSONObject?((JSONObject)o).optString("name",((JSONObject)o).optString("fullName","Ученик")):String.valueOf(o);card(content,n,"Участник класса");shown++;}}}
-        else if("Документы".equals(page)){content.addView(text("Документы",20,ink,true));card(content,"Документы класса","Раздел подготовлен. Подключение загрузки и скачивания файлов из Firebase Storage будет следующим этапом.");}
-        else{content.addView(text("Профиль",20,ink,true));card(content,displayName,roleLabel(role));card(content,"Учётная запись","UID: "+uid);Button out=button("Выйти из аккаунта");content.addView(out);out.setOnClickListener(v->{idToken="";uid="";showLogin();});}}
-    private View stat(String label,String value){LinearLayout c=column();c.setBackground(bg(Color.WHITE,14));c.setPadding(dp(13),dp(14),dp(13),dp(14));c.addView(text(value,24,blue,true));c.addView(text(label,12,muted,false));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(0,dp(14),dp(8),dp(14));c.setLayoutParams(p);return c;}
+    private void addInput(LinearLayout p,String label,EditText e){gap(p,14);p.addView(txt(label,12,ink,true));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(48));lp.topMargin=dp(5);p.addView(e,lp);}
+    private void loadDataSync()throws Exception{
+        JSONObject x=get("grades.json");grades=x==null?new JSONObject():x;x=get("students.json");students=x==null?new JSONObject():x;
+        x=get("requests.json");requests=x==null?new JSONObject():x;x=get("history.json");history=x==null?new JSONObject():x;
+        x=get("events.json");events=x==null?new JSONObject():x;x=get("documents.json");documents=x==null?new JSONObject():x;
+        x=get("schedule/rows.json");schedule=x==null?new JSONObject():x;
+    }
+    private void refresh(){status.setText("Обновление…");io.execute(()->{try{loadDataSync();main.post(()->{status.setText("Данные обновлены");renderPage();});}catch(Exception e){main.post(()->{status.setText("Нет соединения");toast(errorText(e));});}});}
+    private void showApp(){
+        root=col();root.setBackgroundColor(bgColor);header=col();header.setBackgroundColor(Color.WHITE);header.setPadding(dp(17),dp(12),dp(17),dp(12));
+        LinearLayout top=row();ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.ic_launcher);icon.setScaleType(ImageView.ScaleType.CENTER_CROP);top.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        LinearLayout brand=col();brand.setPadding(dp(10),0,0,0);brand.addView(txt("mySCHOOL",18,blue,true));brand.addView(txt("Панель сотрудников",11,muted,false));top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        TextView reload=txt("↻",25,blue,true);reload.setPadding(dp(10),0,dp(10),0);reload.setOnClickListener(v->refresh());top.addView(reload);TextView logout=txt("Выйти",12,blue,true);logout.setOnClickListener(v->{idToken="";uid="";showLogin();});top.addView(logout);header.addView(top);
+        pageTitle=txt("Главная",21,ink,true);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(14);header.addView(pageTitle,tp);pageSub=txt(displayName+" · "+roleName(),11,muted,false);header.addView(pageSub);root.addView(header);
+        ScrollView sc=new ScrollView(this);content=col();content.setPadding(dp(14),dp(14),dp(14),dp(20));sc.addView(content);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+        nav=row();nav.setBackgroundColor(Color.WHITE);nav.setPadding(dp(4),dp(5),dp(4),dp(5));root.addView(nav);setContentView(root);renderNav();renderPage();
+    }
+    private void renderNav(){nav.removeAllViews();String[] items={"Главная","Журнал","Баллы","Ещё"};String[] icons={"⌂","▦","◎","•••"};for(int i=0;i<items.length;i++){String it=items[i];LinearLayout cell=col();cell.setGravity(Gravity.CENTER);TextView a=txt(icons[i],19,it.equals(page)?blue:muted,true);a.setGravity(Gravity.CENTER);TextView b=txt(it,10,it.equals(page)?blue:muted,it.equals(page));b.setGravity(Gravity.CENTER);cell.addView(a);cell.addView(b);cell.setOnClickListener(v->{page=it;renderNav();renderPage();});nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));}}
+    private void card(String h,String body){LinearLayout c=col();c.setBackground(shape(Color.WHITE,14));c.setPadding(dp(14),dp(13),dp(14),dp(13));c.addView(txt(h,15,ink,true));TextView t=txt(body,12,muted,false);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(5);c.addView(t,p);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(10);content.addView(c,cp);}
+    private void addAction(String label,Runnable action){Button b=soft(label);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(45));p.bottomMargin=dp(8);content.addView(b,p);b.setOnClickListener(v->action.run());}
+    private int count(JSONObject o){return o==null?0:o.length();}
+    private void renderPage(){
+        if(content==null)return;content.removeAllViews();pageTitle.setText(page);pageSub.setText(displayName+" · "+roleName());
+        switch(page){
+            case "Главная": renderHome();break;
+            case "Журнал": renderJournal();break;
+            case "Баллы": renderPoints();break;
+            default: renderMore();break;
+        }
+    }
+    private void renderHome(){
+        content.addView(txt("Здравствуйте, "+displayName+"!",19,ink,true));gap(content,4);content.addView(txt("Рабочее пространство класса 7Б",13,muted,false));
+        LinearLayout stats=row();stats.addView(stat("Ученики",String.valueOf(count(students))));stats.addView(stat("Записи журнала",String.valueOf(count(grades))));stats.addView(stat("Заявки",String.valueOf(count(requests))));content.addView(stats);
+        addAction("Открыть электронный журнал",()->go("Журнал"));addAction("Посмотреть баллы класса",()->go("Баллы"));addAction("Добавить замечание / заявку",this::newRequest);
+        card("Синхронизация","Приложение использует общую базу Firebase. Изменения, сохранённые здесь, доступны на сайте mySCHOOL после обновления.");
+        card("События",eventSummary());
+    }
+    private View stat(String label,String value){LinearLayout c=col();c.setBackground(shape(Color.WHITE,12));c.setPadding(dp(10),dp(11),dp(8),dp(11));c.addView(txt(value,21,blue,true));c.addView(txt(label,10,muted,false));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(0,dp(10),dp(6),dp(12));c.setLayoutParams(p);return c;}
+    private void go(String p){page=p;renderNav();renderPage();}
+    private String eventSummary(){if(events.length()==0)return "Ближайших событий пока нет.";ArrayList<String>a=new ArrayList<>();Iterator<String>it=events.keys();while(it.hasNext()&&a.size()<4){JSONObject e=events.optJSONObject(it.next());if(e!=null)a.add(e.optString("date","")+" · "+e.optString("title","Событие"));}return android.text.TextUtils.join("\n",a);}
+    private void renderJournal(){
+        content.addView(txt("Электронный журнал",18,ink,true));gap(content,5);
+        LinearLayout modes=row();for(String m:new String[]{"Оценки","Посещаемость","Поведение"}){Button b=journalMode.equals(m)?btn(m):soft(m);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(43),1);p.setMargins(dp(2),0,dp(2),0);modes.addView(b,p);b.setOnClickListener(v->{journalMode=m;renderPage();});}content.addView(modes);
+        Spinner subjectPick=new Spinner(this);ArrayAdapter<String> ad=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,subjects);subjectPick.setAdapter(ad);int si=Arrays.asList(subjects).indexOf(subject);subjectPick.setSelection(Math.max(0,si));if("Поведение".equals(journalMode)||"Оценки".equals(journalMode)){gap(content,8);content.addView(txt("Предмет",12,muted,true));content.addView(subjectPick);subjectPick.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?>p){}public void onItemSelected(android.widget.AdapterView<?>p,View v,int pos,long id){subject=subjects[pos];}});}
+        gap(content,8);addAction("+ Выставить отметку",()->chooseStudentAndMark());
+        content.addView(txt("Последние записи",14,ink,true));ArrayList<JSONObject> arr=new ArrayList<>();Iterator<String> it=grades.keys();while(it.hasNext()){String k=it.next();JSONObject g=grades.optJSONObject(k);if(g!=null){JSONObject cp=new JSONObject(g.toString());try{cp.put("_id",k);}catch(Exception ignored){}arr.add(cp);}}
+        Collections.sort(arr,(a,b)->Long.compare(b.optLong("createdAt"),a.optLong("createdAt")));int shown=0;
+        for(JSONObject g:arr){String kind=g.optString("kind","behavior");boolean match="Посещаемость".equals(journalMode)?kind.equals("attendance"):("Поведение".equals(journalMode)?kind.equals("behavior")||kind.isEmpty():!kind.equals("attendance"));if(!match)continue;if(("Поведение".equals(journalMode)||"Оценки".equals(journalMode))&&!subject.equals(g.optString("subject","Общее"))&&!g.optString("subject","Общее").equals("Общее"))continue;
+            String name=g.optString("studentName","Ученик"),val=g.optString("value","—"),date=g.optString("date",""),sub=g.optString("subject","");String comment=g.optString("comment","");
+            LinearLayout c=col();c.setBackground(shape(Color.WHITE,12));c.setPadding(dp(12),dp(10),dp(12),dp(10));LinearLayout rr=row();rr.addView(txt(name,13,ink,true),new LinearLayout.LayoutParams(0,-2,1));rr.addView(txt(val,18,blue,true));c.addView(rr);c.addView(txt(date+" · "+(kind.equals("attendance")?"Посещаемость":sub),11,muted,false));if(!comment.isEmpty())c.addView(txt("Комментарий: "+comment,11,muted,false));LinearLayout actions=row();Button edit=soft("Изменить");Button del=soft("Удалить");actions.addView(edit);actions.addView(del);c.addView(actions);edit.setOnClickListener(v->editMark(g));del.setOnClickListener(v->deleteMark(g));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(7);content.addView(c,lp);if(++shown>=60)break;
+        }
+        if(shown==0)card("Записей пока нет","Нажмите «Выставить отметку», чтобы добавить запись в общий журнал.");
+    }
+    private void chooseStudentAndMark(){
+        ArrayList<String> names=new ArrayList<>(),ids=new ArrayList<>();Iterator<String> it=students.keys();while(it.hasNext()){String id=it.next();JSONObject st=students.optJSONObject(id);if(st!=null){ids.add(id);names.add(st.optString("name",st.optString("fullName","Ученик")));}}
+        if(ids.isEmpty()){toast("Список учеников пуст");return;}new AlertDialog.Builder(this).setTitle("Выберите ученика").setItems(names.toArray(new String[0]),(d,w)->markDialog(ids.get(w),null)).show();
+    }
+    private void markDialog(String studentId,JSONObject existing){
+        JSONObject st=students.optJSONObject(studentId);String student=st==null?"Ученик":st.optString("name","Ученик");boolean attendance="Посещаемость".equals(journalMode);String[] marks=attendance?new String[]{"Н","Б","У"}:new String[]{"2","3","4","5","Н","Б","У"};
+        LinearLayout box=col();box.setPadding(dp(16),dp(6),dp(16),0);EditText date=edit("Дата ГГГГ-ММ-ДД");date.setText(existing==null?new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date()):existing.optString("date",""));box.addView(date);
+        Spinner sub=new Spinner(this);sub.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,subjects));sub.setSelection(Math.max(0,Arrays.asList(subjects).indexOf(existing==null?subject:existing.optString("subject","Общее"))));if(!attendance){gap(box,8);box.addView(txt("Предмет",12,muted,true));box.addView(sub);}
+        Spinner mark=new Spinner(this);mark.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,marks));if(existing!=null){int ix=Arrays.asList(marks).indexOf(existing.optString("value",""));mark.setSelection(Math.max(0,ix));}gap(box,8);box.addView(txt("Отметка",12,muted,true));box.addView(mark);
+        EditText comment=edit("Комментарий или замечание (необязательно)");comment.setSingleLine(false);comment.setMinLines(2);if(existing!=null)comment.setText(existing.optString("comment",""));gap(box,8);box.addView(comment);
+        new AlertDialog.Builder(this).setTitle((attendance?"Посещаемость":"Оценка / поведение")+" · "+student).setView(box).setNegativeButton("Отмена",null).setPositiveButton("Сохранить",(d,w)->{
+            String dt=date.getText().toString().trim();if(!dt.matches("\\d{4}-\\d{2}-\\d{2}")){toast("Укажите дату в формате ГГГГ-ММ-ДД");return;}
+            String val=marks[mark.getSelectedItemPosition()],subj=attendance?"":subjects[sub.getSelectedItemPosition()];
+            JSONObject payload=new JSONObject();try{payload.put("studentId",studentId);payload.put("studentName",student);payload.put("date",dt);payload.put("value",val);payload.put("comment",comment.getText().toString().trim());payload.put("kind",attendance?"attendance":"behavior");if(!attendance)payload.put("subject",subj);payload.put("createdAt",System.currentTimeMillis());payload.put("createdBy",uid);payload.put("createdByName",displayName);}catch(Exception ignored){}
+            saveMark(existing==null?null:existing.optString("_id",null),payload);
+        }).show();
+    }
+    private void saveMark(String id,JSONObject data){io.execute(()->{try{if(id==null)post(DB+"grades.json?auth="+enc(idToken),data);else patch("grades/"+id+".json",data);loadDataSync();main.post(()->{toast("Запись сохранена и синхронизирована");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}
+    private void editMark(JSONObject g){String sid=g.optString("studentId","");journalMode="attendance".equals(g.optString("kind"))?"Посещаемость":"Поведение";markDialog(sid,g);}
+    private void deleteMark(JSONObject g){new AlertDialog.Builder(this).setTitle("Удалить запись?").setMessage("Она исчезнет из общего журнала сайта и приложения.").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->io.execute(()->{try{delete("grades/"+g.optString("_id")+".json");loadDataSync();main.post(()->{toast("Запись удалена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}})).show();}
+    private void renderPoints(){
+        content.addView(txt("Баллы класса",18,ink,true));double sum=0;int n=0;Iterator<String>it=students.keys();while(it.hasNext()){JSONObject s=students.optJSONObject(it.next());if(s!=null){sum+=s.optDouble("score",100);n++;}}
+        card("Средний балл класса",n==0?"—":Math.round(sum/n)+" / 100");addAction("+ Замечание или заявка",this::newRequest);
+        ArrayList<String> keys=new ArrayList<>();it=students.keys();while(it.hasNext())keys.add(it.next());Collections.sort(keys,(a,b)->name(a).compareToIgnoreCase(name(b)));
+        for(String id:keys){JSONObject s=students.optJSONObject(id);int score=s==null?100:s.optInt("score",100);card(name(id),score+" / 100 баллов · "+(score>=80?"Хороший уровень":score>=50?"Требует внимания":"Низкий показатель"));}
+        gap(content,5);content.addView(txt("Заявки и замечания",15,ink,true));ArrayList<String> rkeys=new ArrayList<>();it=requests.keys();while(it.hasNext())rkeys.add(it.next());Collections.sort(rkeys,(a,b)->Long.compare(requests.optJSONObject(b)==null?0:requests.optJSONObject(b).optLong("at"),requests.optJSONObject(a)==null?0:requests.optJSONObject(a).optLong("at")));
+        for(String id:rkeys){JSONObject r=requests.optJSONObject(id);if(r==null)continue;String summary=r.optString("studentName","Ученик")+" · "+r.optString("category","Заявка")+"\n"+r.optString("reason","")+"\n"+r.optString("status","pending")+" · "+r.optInt("delta",0)+" баллов";card(summary,"Автор: "+r.optString("createdByName","Пользователь"));if("admin".equals(role)&&"pending".equals(r.optString("status"))){LinearLayout actions=row();Button yes=btn("Подтвердить"),no=soft("Отклонить");actions.addView(yes);actions.addView(no);content.addView(actions);yes.setOnClickListener(v->decideRequest(id,true));no.setOnClickListener(v->decideRequest(id,false));}}
+    }
+    private String name(String id){JSONObject s=students.optJSONObject(id);return s==null?"Ученик":s.optString("name",s.optString("fullName","Ученик"));}
+    private void newRequest(){
+        ArrayList<String> names=new ArrayList<>(),ids=new ArrayList<>();Iterator<String>it=students.keys();while(it.hasNext()){String id=it.next();ids.add(id);names.add(name(id));}if(ids.isEmpty()){toast("Нет учеников");return;}
+        LinearLayout box=col();box.setPadding(dp(16),dp(5),dp(16),0);Spinner who=new Spinner(this);who.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names));box.addView(txt("Ученик",12,muted,true));box.addView(who);
+        Spinner cat=new Spinner(this);String[] cats={"Классное поручение","Нарушение договорённости класса","Положительный вклад в жизнь класса","Замечание","Другое"};cat.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,cats));gap(box,8);box.addView(txt("Категория",12,muted,true));box.addView(cat);
+        Spinner delta=new Spinner(this);String[] ds={"−2 балла","−5 баллов","−10 баллов","+2 балла","+5 баллов","Без изменения"};int[] vals={-2,-5,-10,2,5,0};delta.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,ds));gap(box,8);box.addView(txt("Предлагаемое изменение баллов",12,muted,true));box.addView(delta);
+        EditText reason=edit("Кратко опишите ситуацию по фактам");reason.setSingleLine(false);reason.setMinLines(3);gap(box,8);box.addView(reason);
+        new AlertDialog.Builder(this).setTitle("Новое замечание / заявка").setView(box).setNegativeButton("Отмена",null).setPositiveButton("Отправить",(d,w)->{String text=reason.getText().toString().trim();if(text.isEmpty()){toast("Добавьте описание");return;}JSONObject payload=new JSONObject();try{payload.put("studentId",ids.get(who.getSelectedItemPosition()));payload.put("studentName",names.get(who.getSelectedItemPosition()));payload.put("category",cats[cat.getSelectedItemPosition()]);payload.put("delta",vals[delta.getSelectedItemPosition()]);payload.put("reason",text);payload.put("createdBy",uid);payload.put("createdByName",displayName);payload.put("status","pending");payload.put("at",System.currentTimeMillis());}catch(Exception ignored){}io.execute(()->{try{post(DB+"requests.json?auth="+enc(idToken),payload);loadDataSync();main.post(()->{toast("Заявка отправлена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}).show();
+    }
+    private void decideRequest(String id,boolean approve){io.execute(()->{try{JSONObject r=requests.optJSONObject(id);if(r==null)throw new Exception("Заявка не найдена");JSONObject changes=new JSONObject();changes.put("status",approve?"approved":"rejected");changes.put("reviewedAt",System.currentTimeMillis());changes.put("reviewedBy",uid);patch("requests/"+id+".json",changes);if(approve){String sid=r.optString("studentId");JSONObject st=students.optJSONObject(sid);if(st!=null){int old=st.optInt("score",100),next=Math.max(0,Math.min(100,old+r.optInt("delta")));patch("students/"+sid+".json",new JSONObject().put("score",next));JSONObject h=new JSONObject().put("studentId",sid).put("studentName",name(sid)).put("reason",r.optString("category")+": "+r.optString("reason")).put("delta",next-old).put("score",next).put("requestId",id).put("at",System.currentTimeMillis()).put("approvedBy",uid);post(DB+"history.json?auth="+enc(idToken),h);}}loadDataSync();main.post(()->{toast(approve?"Заявка подтверждена":"Заявка отклонена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}
+    private void renderMore(){
+        content.addView(txt("Дополнительные разделы",18,ink,true));addAction("Список учеников",()->{content.removeAllViews();content.addView(txt("Ученики класса",18,ink,true));Iterator<String>it=students.keys();while(it.hasNext()){String id=it.next();card(name(id),"Баллы: "+(students.optJSONObject(id)==null?100:students.optJSONObject(id).optInt("score",100))+"/100");}});
+        addAction("Расписание",()->{content.removeAllViews();content.addView(txt("Расписание",18,ink,true));if(schedule.length()==0)card("Расписание не загружено","Проверьте данные на сайте mySCHOOL.");else{Object rows=schedule.opt("rows");JSONArray a=rows instanceof JSONArray?(JSONArray)rows:new JSONArray();for(int i=0;i<a.length();i++){JSONObject r=a.optJSONObject(i);if(r!=null)card("Урок "+(i+1),r.optString("time","")+" · "+r.optString("lessons",""));}}});
+        addAction("События класса",()->{content.removeAllViews();content.addView(txt("События",18,ink,true));card("Календарь",eventSummary());});
+        addAction("Документы",()->{content.removeAllViews();content.addView(txt("Документы класса",18,ink,true));if(documents.length()==0)card("Документов пока нет","Файлы, добавленные на сайте, появятся здесь.");Iterator<String>it=documents.keys();while(it.hasNext()){JSONObject d=documents.optJSONObject(it.next());if(d==null)continue;Button b=soft("Открыть: "+d.optString("title",d.optString("fileName","Документ")));content.addView(b);String url=d.optString("url","");b.setOnClickListener(v->{if(!url.isEmpty())try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){toast("Не удалось открыть документ");}});}});
+        addAction("Профиль",()->{content.removeAllViews();content.addView(txt("Профиль",18,ink,true));card(displayName,roleName());card("Учётная запись","UID: "+uid);addAction("Выйти из аккаунта",()->{idToken="";uid="";showLogin();});});
+        addAction("Обновить данные",this::refresh);
+    }
+    private String enc(String s){try{return URLEncoder.encode(s,"UTF-8");}catch(Exception e){return s;}}
     private JSONObject post(String url,JSONObject data)throws Exception{return request(url,"POST",data);}
-    private JSONObject get(String path)throws Exception{return request(DB+path+"?auth="+URLEncoder.encode(idToken,"UTF-8"),"GET",null);}
-    private JSONObject request(String url,String method,JSONObject data)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(15000);if(data!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);String response=new String(out.toByteArray(),StandardCharsets.UTF_8);c.disconnect();if(code<200||code>=300)throw new Exception("Ошибка сервера ("+code+"). Проверьте подключение и доступ Firebase.");if(response.isEmpty()||"null".equals(response))return null;return new JSONObject(response);}
-    private String message(Exception e){String m=e.getMessage();if(m==null)return "Не удалось выполнить вход.";if(m.contains("INVALID_PASSWORD")||m.contains("EMAIL_NOT_FOUND")||m.contains("INVALID_LOGIN_CREDENTIALS"))return "Неверная почта или пароль.";if(m.contains("TOO_MANY_ATTEMPTS"))return "Слишком много попыток. Попробуйте позже.";return m;}
-    @Override public void onBackPressed(){if(!"Главная".equals(page)&&!idToken.isEmpty()){page="Главная";renderNav();renderPage();}else super.onBackPressed();}
+    private JSONObject get(String path)throws Exception{return request(DB+path+"?auth="+enc(idToken),"GET",null);}
+    private JSONObject patch(String path,JSONObject data)throws Exception{return request(DB+path+"?auth="+enc(idToken),"PATCH",data);}
+    private JSONObject delete(String path)throws Exception{return request(DB+path+"?auth="+enc(idToken),"DELETE",null);}
+    private JSONObject request(String url,String method,JSONObject data)throws Exception{
+        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(20000);if(data!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
+        int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[]buf=new byte[4096];int n;while(in!=null&&(n=in.read(buf))!=-1)out.write(buf,0,n);String response=new String(out.toByteArray(),StandardCharsets.UTF_8);c.disconnect();if(code<200||code>=300)throw new Exception("Firebase вернул ошибку "+code+": "+response);if(response.isEmpty()||"null".equals(response))return null;try{return new JSONObject(response);}catch(Exception e){return new JSONObject().put("value",response);}
+    }
+    private String errorText(Exception e){String m=e.getMessage()==null?"Ошибка":e.getMessage();if(m.contains("INVALID_PASSWORD")||m.contains("EMAIL_NOT_FOUND")||m.contains("INVALID_LOGIN_CREDENTIALS"))return "Неверная почта или пароль.";if(m.contains("PERMISSION_DENIED"))return "Firebase запретил операцию. Проверьте правила доступа.";if(m.contains("TOO_MANY_ATTEMPTS"))return "Слишком много попыток. Попробуйте позже.";return m;}
+    @Override public void onBackPressed(){if(!"Главная".equals(page)&&!idToken.isEmpty())go("Главная");else super.onBackPressed();}
     @Override protected void onDestroy(){io.shutdownNow();super.onDestroy();}
 }
