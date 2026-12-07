@@ -237,10 +237,8 @@ main{padding:27px 24px 24px;max-width:1260px}
 @media(max-width:900px){.dashboard-extra,.dashboard-widget-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.dashboard-extra,.dashboard-widget-grid{grid-template-columns:1fr}}
 
-#loadingScreen{position:fixed;inset:0;z-index:99999;background:rgba(245,248,252,.94);display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px)}#loadingScreen.active{display:flex}.loading-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 38px;background:#fff;border:1px solid #e3eaf2;border-radius:18px;box-shadow:0 16px 55px #20385820;min-width:220px}.loading-monitor{width:76px;height:58px;border:4px solid #2d70b7;border-radius:9px;display:grid;place-items:center;color:#2d70b7;font-size:26px;position:relative;animation:monitorPulse 1.5s ease-in-out infinite}.loading-monitor:before{content:"";position:absolute;width:4px;height:10px;background:#2d70b7;bottom:-13px;left:calc(50% - 2px)}.loading-monitor:after{content:"";position:absolute;width:28px;height:4px;border-radius:4px;background:#2d70b7;bottom:-17px;left:calc(50% - 14px)}.loading-dots{display:flex;gap:5px;margin-top:7px}.loading-dots i{width:6px;height:6px;border-radius:50%;background:#347fc0;animation:loadingDot 1s infinite ease-in-out}.loading-dots i:nth-child(2){animation-delay:.15s}.loading-dots i:nth-child(3){animation-delay:.3s}.loading-caption{font-size:14px;font-weight:600;color:#344b65}.loading-subcaption{font-size:11px;color:#8a98a9}@keyframes monitorPulse{50%{transform:translateY(-3px);opacity:.72}}@keyframes loadingDot{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
 </style>\n</head>
 <body>
-<div id="loadingScreen" aria-live="polite"><div class="loading-card"><div class="loading-monitor">▤</div><div class="loading-caption" id="loadingCaption">Загружаем журнал…</div><div class="loading-dots"><i></i><i></i><i></i></div><div class="loading-subcaption">Пожалуйста, подождите</div></div></div>
 <div id="authView" class="authbg">
  <div class="authwrap">
   <div class="authcard">
@@ -516,7 +514,6 @@ const $=id=>document.getElementById(id), roleNames={admin:"Главный ста
 const schoolPositions=["Главный староста","Заместитель старосты","Исполняющий обязанности старосты","Помощник старосты","Секретарь класса","Координатор класса","Ответственный за порядок","Дежурный по столовой","Ответственный за учебники","Ответственный за доску","Ответственный за расписание","Организатор мероприятий","Фотокорреспондент класса","Технический помощник","Ученик"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3000)}
-function showLoading(label="Загружаем журнал…"){$("loadingCaption").textContent=label;$("loadingScreen").classList.add("active")}function hideLoading(){$("loadingScreen").classList.remove("active")}
 function err(s){$("authError").textContent=s}
 window.toggleAuth=()=>{registerMode=!registerMode;$("authTitle").textContent=registerMode?"Регистрация аккаунта":"Вход в систему";$("authButton").textContent=registerMode?"Зарегистрироваться":"Войти";$("nameField").classList.toggle("hidden",!registerMode);$("authSwitch").textContent=registerMode?"Уже есть аккаунт? Войти":"Зарегистрироваться";err("")};
 window.authAction=async()=>{err("");let email=$("email").value.trim(),pass=$("password").value,name=$("displayName").value.trim();try{if(registerMode){if(!name)throw Error("Введите имя.");let c=await createUserWithEmailAndPassword(auth,email,pass);await set(ref(db,"users/"+c.user.uid),{displayName:name,role:"pending",createdAt:Date.now()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){err(friendly(e))}};
@@ -575,14 +572,12 @@ await setPersistence(auth,browserSessionPersistence).catch(e=>console.warn("Не
 onAuthStateChanged(auth,async user=>{cleanup();me=user;if(!user){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.add("hidden");return}try{let snap=await get(ref(db,"users/"+user.uid));profile=snap.val();if(!profile){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Профиль не найден. Выйдите и зарегистрируйтесь заново либо проверьте правила базы.");return}if(profile.role==="pending"){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Регистрация принята. Дождитесь, пока главный староста назначит вам роль.");return}if(!["admin","teacher","assistant","deputy","student"].includes(profile.role)){throw Error("Для аккаунта не назначена допустимая роль.")}$("authView").classList.add("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.remove("hidden");$("welcomeView").style.display="flex";$("welcomeName").textContent="Здравствуйте, "+(profile.displayName||user.email||"пользователь")+"!";$("landingAvatar").textContent=(profile.displayName||"7Б").trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("landingRole").textContent=(profile.position||roleNames[profile.role])+" · 7Б МАОУ СОШ № 3";$("userName").textContent=profile.displayName||"Профиль"; $("profileMenuName").textContent=profile.displayName||user.email;$("profileMenuRole").textContent=profile.position||roleNames[profile.role];$("roleLabel").textContent=profile.position||roleNames[profile.role];if($("railRole"))$("railRole").textContent=roleNames[profile.role];document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",profile.role!=="admin"));applyRoleNavigation();subscribe()}catch(e){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err(friendly(e))}});
 function cleanup(){unsubs.forEach(f=>f());unsubs=[]}
 function subscribe(){
- showLoading("Загружаем журнал…");
  const firstSnapshot={students:false,grades:false};
  let mainRendered=false;
  const renderMain=()=>{
   if(!firstSnapshot.students||!firstSnapshot.grades)return;
   renderAll();
   mainRendered=true;
-  hideLoading();
  };
  const paths=["students","history","events","grades","documents","schedule"];
  for(const path of paths){
