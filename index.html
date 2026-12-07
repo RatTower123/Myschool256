@@ -492,6 +492,7 @@ main{padding:27px 24px 24px;max-width:1260px}
    <button type="button" class="behavior-mark-option" data-mark="4">4</button>
    <button type="button" class="behavior-mark-option" data-mark="5">5</button>
   </div>
+  <div class="field hidden" id="lateMinutesField"><label for="lateMinutesInput">На сколько минут опоздал</label><input id="lateMinutesInput" type="number" min="1" max="300" step="1" inputmode="numeric" placeholder="Например, 10"></div>
   <div class="field"><label for="behaviorModalComment">Комментарий (необязательно)</label><textarea id="behaviorModalComment" maxlength="240" placeholder="Краткое пояснение к отметке"></textarea></div>
   <div class="behavior-modal-actions"><button class="soft" id="deleteBehaviorMarkBtn" type="button" onclick="deleteBehaviorMark()" style="display:none;margin-right:auto;background:#fff0f0;color:#bd3d48">Удалить отметку</button><button class="soft" type="button" onclick="closeBehaviorMark()">Отмена</button><button class="primary" type="button" onclick="saveBehaviorMark()">Сохранить</button></div>
  </div>
@@ -633,7 +634,7 @@ const mgMonth=$("myGradesMonth");if(mgMonth&&!mgMonth.value){const d=new Date();
 function canEditGrades(){return !!(me && profile && ["admin","teacher","assistant","deputy"].includes(profile.role))}
 const journalSubjects=["Алгебра","Геометрия","Русский язык","Литература","Английский язык","История","Обществознание","География","Биология","Физика","Химия","Информатика","Физическая культура","Технология","Музыка","ИЗО"];
 let journalMode="behavior",activeJournalCell=null;
-const behaviorMarks=["Н","Б","У","2","3","4","5"];
+const behaviorMarks=["Н","Б","У","2","3","4","5","О"];
 function currentJournalMonth(){
  const input=$("journalMonth");
  if(input&&input.value)return input.value;
@@ -675,6 +676,8 @@ window.openJournalMark=(encodedStudentId,date)=>{
  $("behaviorModalStudent").textContent=student.name||"Ученик";
  $("behaviorModalDate").textContent=new Date(date+"T00:00:00").toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  $("behaviorModalComment").value=existing?.comment||"";
+ $("lateMinutesInput").value=existing?.lateMinutes||"";
+ $("lateMinutesField").classList.toggle("hidden",existing?.value!=="О");
  document.querySelectorAll(".behavior-mark-option").forEach(btn=>{
   const mark=btn.dataset.mark;
   btn.style.display=kind==="attendance"&&["2","3","4","5"].includes(mark)?"none":"";
@@ -687,6 +690,7 @@ window.closeBehaviorMark=()=>{$("behaviorModal").classList.add("hidden");activeJ
 document.querySelectorAll(".behavior-mark-option").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll(".behavior-mark-option").forEach(b=>b.classList.remove("selected"));
  button.classList.add("selected");
+ $("lateMinutesField")?.classList.toggle("hidden",button.dataset.mark!=="О");
 }));
 window.deleteBehaviorMark=async()=>{
  if(!canEditGrades()||!activeJournalCell){toast("Нет доступа к журналу");return}
@@ -706,9 +710,11 @@ window.saveBehaviorMark=async()=>{
  if(!chosen){toast("Выберите отметку");return}
  const {studentId,date,kind,subject,existingId}=activeJournalCell;
  const value=chosen.dataset.mark,comment=$("behaviorModalComment").value.trim();
+ const lateMinutes=value==="О"?Number($("lateMinutesInput")?.value):null;
+ if(value==="О"&&(!Number.isInteger(lateMinutes)||lateMinutes<1||lateMinutes>300)){toast("Укажите количество минут от 1 до 300");return}
  if(kind==="attendance"&&!["Н","Б","У"].includes(value)){toast("Для посещаемости выберите Н, Б или У");return}
  const payload={studentId,studentName:students[studentId]?.name||"",date,value,comment,kind,
-  ...(kind==="behavior"?{subject}:{}),createdAt:Date.now(),createdBy:me.uid,
+  ...(kind==="behavior"?{subject}:{}),...(value==="О"?{lateMinutes}:{}),createdAt:Date.now(),createdBy:me.uid,
   createdByName:profile.displayName||me.email||"Пользователь"};
  try{
   if(existingId)await update(ref(db,"grades/"+existingId),payload);
@@ -749,7 +755,8 @@ window.renderGradebook=()=>{
    const valid=kind==="attendance"?["Н","Б","У"].includes(v):behaviorMarks.includes(v);
    const cls=valid?"filled "+(["2","3","4","5"].includes(v)?"mark-"+v:"mark-att"):"";
    const attendanceMark=attendanceByKey[st.id+"|"+d];
-   const shownValue=attendanceMark?String(attendanceMark.value):(valid?v:"");
+   const rawShownValue=attendanceMark?String(attendanceMark.value):(valid?v:"");
+   const shownValue=(!attendanceMark&&g&&g.value==="О"&&g.lateMinutes)?("О · "+g.lateMinutes+"м"):rawShownValue;
    const shownClass=attendanceMark?"filled mark-att":cls;
    return `<td class="grade-cell"><div class="grade-cell-content"><button type="button" class="journal-grade-btn ${shownClass}" title="${attendanceMark?'Отметка о посещаемости':'Нажмите, чтобы внести или изменить отметку'}" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}')">${shownValue?esc(shownValue):'＋'}</button></div></td>`;
   }).join("");
