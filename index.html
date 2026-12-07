@@ -590,7 +590,7 @@ function subscribe(){
   const u=onValue(ref(db,path),snap=>{
    const value=snap.val()||{};
    if(path==="students"){students=value;firstSnapshot.students=true;if(mainRendered)renderAll();else renderMain()}
-   else if(path==="grades){grades=value;firstSnapshot.grades=true;if(mainRendered)renderAll();else renderMain()}
+   else if(path==="grades"){grades=value;firstSnapshot.grades=true;if(mainRendered)renderAll();else renderMain()}
    else if(path==="history"){history=value;if(mainRendered)renderAll()}
    else if(path==="events"){events=value;if(mainRendered)renderAll()}
    else if(path==="documents"){documents=value;renderDocuments()}
