@@ -575,12 +575,44 @@ await setPersistence(auth,browserSessionPersistence).catch(e=>console.warn("Не
 onAuthStateChanged(auth,async user=>{cleanup();me=user;if(!user){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.add("hidden");return}try{let snap=await get(ref(db,"users/"+user.uid));profile=snap.val();if(!profile){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Профиль не найден. Выйдите и зарегистрируйтесь заново либо проверьте правила базы.");return}if(profile.role==="pending"){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err("Регистрация принята. Дождитесь, пока главный староста назначит вам роль.");return}if(!["admin","teacher","assistant","deputy","student"].includes(profile.role)){throw Error("Для аккаунта не назначена допустимая роль.")}$("authView").classList.add("hidden");$("appView").classList.add("hidden");$("welcomeView").classList.remove("hidden");$("welcomeView").style.display="flex";$("welcomeName").textContent="Здравствуйте, "+(profile.displayName||user.email||"пользователь")+"!";$("landingAvatar").textContent=(profile.displayName||"7Б").trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("landingRole").textContent=(profile.position||roleNames[profile.role])+" · 7Б МАОУ СОШ № 3";$("userName").textContent=profile.displayName||"Профиль"; $("profileMenuName").textContent=profile.displayName||user.email;$("profileMenuRole").textContent=profile.position||roleNames[profile.role];$("roleLabel").textContent=profile.position||roleNames[profile.role];if($("railRole"))$("railRole").textContent=roleNames[profile.role];document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",profile.role!=="admin"));applyRoleNavigation();subscribe()}catch(e){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");err(friendly(e))}});
 function cleanup(){unsubs.forEach(f=>f());unsubs=[]}
 function subscribe(){
-  let pendingInitial=7+(profile?.role==="admin"?1:0);showLoading("Загружаем данные журнала…");const initialDone=()=>{pendingInitial--;if(pendingInitial<=0)hideLoading()};
- const paths=["students","history","events","grades","documents","schedule"] ;
- for(let path of paths){let first=true;let u=onValue(ref(db,path),s=>{if(path==="students")students=s.val()||{};if(path==="history")history=s.val()||{};if(path==="events")events=s.val()||{};if(path==="grades")grades=s.val()||{};if(path==="documents")documents=s.val()||{};if(path==="schedule")scheduleData=s.val()||{};renderAll();renderMyGrades();if(profile?.role==="admin")renderUsers();renderDocuments();renderSchedule();if(first){first=false;initialDone()}},e=>{toast(friendly(e));if(first){first=false;initialDone()}});unsubs.push(u)}
+ showLoading("Загружаем журнал…");
+ const firstSnapshot={students:false,grades:false};
+ let mainRendered=false;
+ const renderMain=()=>{
+  if(!firstSnapshot.students||!firstSnapshot.grades)return;
+  renderAll();
+  mainRendered=true;
+  hideLoading();
+ };
+ const paths=["students","history","events","grades","documents","schedule"];
+ for(const path of paths){
+  let first=true;
+  const u=onValue(ref(db,path),snap=>{
+   const value=snap.val()||{};
+   if(path==="students"){students=value;firstSnapshot.students=true;if(mainRendered)renderAll();else renderMain()}
+   else if(path==="grades){grades=value;firstSnapshot.grades=true;if(mainRendered)renderAll();else renderMain()}
+   else if(path==="history"){history=value;if(mainRendered)renderAll()}
+   else if(path==="events"){events=value;if(mainRendered)renderAll()}
+   else if(path==="documents"){documents=value;renderDocuments()}
+   else if(path==="schedule"){scheduleData=value;renderSchedule()}
+   first=false;
+  },e=>{
+   toast(friendly(e));
+   if(first&&(path==="students"||path==="grades")){
+    firstSnapshot[path]=true;
+    first=false;
+    renderMain();
+   }
+  });
+  unsubs.push(u);
+ }
  const reqPath=profile.role==="admin"?"requests":"myRequests/"+me.uid;
- let firstReq=true;let ru=onValue(ref(db,reqPath),s=>{requests=s.val()||{};renderAll();if(firstReq){firstReq=false;initialDone()}},e=>{toast(friendly(e));if(firstReq){firstReq=false;initialDone()}});unsubs.push(ru);
- if(profile.role==="admin"){let firstUsers=true;let u=onValue(ref(db,"users"),s=>{users=s.val()||{};renderUsers();if(firstUsers){firstUsers=false;initialDone()}},e=>{toast(friendly(e));if(firstUsers){firstUsers=false;initialDone()}});unsubs.push(u)}
+ const ru=onValue(ref(db,reqPath),snap=>{requests=snap.val()||{};if(mainRendered)renderAll()},e=>toast(friendly(e)));
+ unsubs.push(ru);
+ if(profile.role==="admin"){
+  const u=onValue(ref(db,"users"),snap=>{users=snap.val()||{};renderUsers()},e=>toast(friendly(e)));
+  unsubs.push(u);
+ }
 }
 function list(o){return Object.entries(o||{}).map(([id,v])=>({id,...v}))}
 function score(s){return Math.max(0,Math.min(100,Number(s.score??100)))}
