@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
         ScrollView sc=new ScrollView(this);content=col();content.setPadding(dp(14),dp(14),dp(14),dp(20));sc.addView(content);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
         nav=row();nav.setBackgroundColor(Color.WHITE);nav.setPadding(dp(4),dp(5),dp(4),dp(5));root.addView(nav);setContentView(root);renderNav();renderPage();
     }
-    private void renderNav(){nav.removeAllViews();String[] items={"Главная","Журнал","Баллы","Ещё"};String[] icons={"⌂","▦","◎","•••"};for(int i=0;i<items.length;i++){String it=items[i];LinearLayout cell=col();cell.setGravity(Gravity.CENTER);TextView a=txt(icons[i],19,it.equals(page)?blue:muted,true);a.setGravity(Gravity.CENTER);TextView b=txt(it,10,it.equals(page)?blue:muted,it.equals(page));b.setGravity(Gravity.CENTER);cell.addView(a);cell.addView(b);cell.setOnClickListener(v->{page=it;renderNav();renderPage();});nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));}}
+    private void renderNav(){nav.removeAllViews();String[] items={"Главная","Журнал","Ученики","Баллы","Ещё"};String[] icons={"⌂","▦","♙","◎","•••"};for(int i=0;i<items.length;i++){String it=items[i];LinearLayout cell=col();cell.setGravity(Gravity.CENTER);TextView a=txt(icons[i],19,it.equals(page)?blue:muted,true);a.setGravity(Gravity.CENTER);TextView b=txt(it,10,it.equals(page)?blue:muted,it.equals(page));b.setGravity(Gravity.CENTER);cell.addView(a);cell.addView(b);cell.setOnClickListener(v->{page=it;renderNav();renderPage();});nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));}}
     private void card(String h,String body){LinearLayout c=col();c.setBackground(shape(Color.WHITE,14));c.setPadding(dp(14),dp(13),dp(14),dp(13));c.addView(txt(h,15,ink,true));TextView t=txt(body,12,muted,false);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(5);c.addView(t,p);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(10);content.addView(c,cp);}
     private void addAction(String label,Runnable action){Button b=soft(label);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(45));p.bottomMargin=dp(8);content.addView(b,p);b.setOnClickListener(v->action.run());}
     private int count(JSONObject o){return o==null?0:o.length();}
@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
             case "Главная": renderHome();break;
             case "Журнал": renderJournal();break;
             case "Баллы": renderPoints();break;
+            case "Ученики": renderStudents();break;
             default: renderMore();break;
         }
     }
@@ -133,8 +134,8 @@ public class MainActivity extends Activity {
     }
     private void syncJournalScrolls(HorizontalScrollView source,int x){if(syncingJournalScroll)return;syncingJournalScroll=true;for(HorizontalScrollView h:journalScrolls)if(h!=source&&h.getScrollX()!=x)h.scrollTo(x,0);syncingJournalScroll=false;}
     private JSONObject findJournalEntry(String studentId,String date,String kind){JSONObject found=null;Iterator<String>it=grades.keys();while(it.hasNext()){JSONObject g=grades.optJSONObject(it.next());if(g==null||!studentId.equals(g.optString("studentId"))||!date.equals(g.optString("date")))continue;String k=g.optString("kind","behavior");if("behavior".equals(kind)?(k.equals("behavior")||k.isEmpty())&&subject.equals(g.optString("subject","Общее")):k.equals(kind)){if(found==null||g.optLong("createdAt")>found.optLong("createdAt"))found=g;}}return found;}
-    private int markColor(String v){if("2".equals(v))return Color.rgb(180,60,53);if("3".equals(v))return Color.rgb(149,96,11);if("4".equals(v)||"5".equals(v))return Color.rgb(40,122,67);if("Н".equals(v)||"Б".equals(v)||"У".equals(v))return Color.rgb(138,91,22);return blue;}
-    private int markBackground(String v){if("2".equals(v))return Color.rgb(255,240,238);if("3".equals(v))return Color.rgb(255,246,229);if("4".equals(v)||"5".equals(v))return Color.rgb(237,247,239);if("Н".equals(v)||"Б".equals(v)||"У".equals(v))return Color.rgb(255,247,231);return Color.rgb(242,246,251);}
+    private int markColor(String v){if("2".equals(v))return Color.rgb(180,60,53);if("3".equals(v))return Color.rgb(149,96,11);if("4".equals(v)||"5".equals(v))return Color.rgb(40,122,67);if("Н".equals(v)||"Б".equals(v)||"У".equals(v))return Color.rgb(138,91,22);if("О".equals(v))return Color.rgb(168,105,14);return blue;}
+    private int markBackground(String v){if("2".equals(v))return Color.rgb(255,240,238);if("3".equals(v))return Color.rgb(255,246,229);if("4".equals(v)||"5".equals(v))return Color.rgb(237,247,239);if("Н".equals(v)||"Б".equals(v)||"У".equals(v)||"О".equals(v))return Color.rgb(255,247,231);return Color.rgb(242,246,251);}
     private void chooseStudentAndMark(){
         ArrayList<String> names=new ArrayList<>(),ids=new ArrayList<>();Iterator<String> it=students.keys();while(it.hasNext()){String id=it.next();JSONObject st=students.optJSONObject(id);if(st!=null){ids.add(id);names.add(st.optString("name",st.optString("fullName","Ученик")));}}
         if(ids.isEmpty()){toast("Список учеников пуст");return;}new AlertDialog.Builder(this).setTitle("Выберите ученика").setItems(names.toArray(new String[0]),(d,w)->markDialog(ids.get(w),null)).show();
@@ -144,7 +145,7 @@ public class MainActivity extends Activity {
         JSONObject st=students.optJSONObject(studentId);
         String student=st==null?"Ученик":st.optString("name",st.optString("fullName","Ученик"));
         boolean attendance="Посещаемость".equals(journalMode);
-        String[] marks=attendance?new String[]{"Н","Б","У"}:new String[]{"2","3","4","5","Н","Б","У"};
+        String[] marks=attendance?new String[]{"Н","Б","У"}:new String[]{"2","3","4","5","О","Н","Б","У"};
         String initialDate=existing!=null?existing.optString("date",""):selectedDate!=null?selectedDate:new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());
 
         LinearLayout box=col();
@@ -195,6 +196,12 @@ public class MainActivity extends Activity {
             choices.addView(line);
         }
         box.addView(choices);
+        EditText lateMinutes=edit("Например, 10");lateMinutes.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        LinearLayout lateBox=col();lateBox.setBackground(shape(Color.rgb(255,247,231),10));lateBox.setPadding(dp(12),dp(9),dp(12),dp(9));lateBox.addView(txt("На сколько минут опоздал?",11,ink,true));lateBox.addView(lateMinutes,new LinearLayout.LayoutParams(-1,dp(43)));
+        if(existing!=null&&"О".equals(existing.optString("value")))lateMinutes.setText(String.valueOf(existing.optInt("lateMinutes",0)));
+        lateBox.setVisibility(existing!=null&&"О".equals(existing.optString("value"))?View.VISIBLE:View.GONE);
+        LinearLayout.LayoutParams lateLp=new LinearLayout.LayoutParams(-1,-2);lateLp.topMargin=dp(5);box.addView(lateBox,lateLp);
+        for(int k=0;k<choices.getChildCount();k++){LinearLayout rr=(LinearLayout)choices.getChildAt(k);for(int z=0;z<rr.getChildCount();z++){TextView chip=(TextView)rr.getChildAt(z);chip.setOnClickListener(v->{chosen[0]=chip.getText().toString();lateBox.setVisibility("О".equals(chosen[0])?View.VISIBLE:View.GONE);for(int q=0;q<choices.getChildCount();q++){LinearLayout row=(LinearLayout)choices.getChildAt(q);for(int w=0;w<row.getChildCount();w++){TextView c=(TextView)row.getChildAt(w);String val=c.getText().toString();c.setBackground(shape(val.equals(chosen[0])?markBackground(val):Color.rgb(246,248,251),11));c.setTextColor(markColor(val));}}});}}
 
         gap(box,6);
         box.addView(txt("КОММЕНТАРИЙ",10,muted,true));
@@ -231,10 +238,12 @@ public class MainActivity extends Activity {
             String dt=date.getText().toString().trim();
             if(!dt.matches("\\d{4}-\\d{2}-\\d{2}")){date.setError("Формат: ГГГГ-ММ-ДД");return;}
             String val=chosen[0],subj=attendance?"":subjects[sub.getSelectedItemPosition()];
+            if("О".equals(val)){String mins=lateMinutes.getText().toString().trim();if(mins.isEmpty()||Integer.parseInt(mins)<1||Integer.parseInt(mins)>300){lateMinutes.setError("Укажите от 1 до 300 минут");return;}}
             JSONObject payload=new JSONObject();
             try{
                 payload.put("studentId",studentId);payload.put("studentName",student);
                 payload.put("date",dt);payload.put("value",val);
+                if("О".equals(val))payload.put("lateMinutes",Integer.parseInt(lateMinutes.getText().toString().trim()));
                 payload.put("comment",comment.getText().toString().trim());
                 payload.put("kind",attendance?"attendance":"behavior");
                 if(!attendance)payload.put("subject",subj);
@@ -248,6 +257,12 @@ public class MainActivity extends Activity {
     private void saveMark(String id,JSONObject data){io.execute(()->{try{if(id==null)post(DB+"grades.json?auth="+enc(idToken),data);else patch("grades/"+id+".json",data);loadDataSync();main.post(()->{toast("Запись сохранена и синхронизирована");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}
     private void editMark(JSONObject g){String sid=g.optString("studentId","");journalMode="attendance".equals(g.optString("kind"))?"Посещаемость":"Поведение";markDialog(sid,g);}
     private void deleteMark(JSONObject g){String recordId=g==null?"":g.optString("_id","");if(recordId.trim().isEmpty()){toast("Не удалось определить ID записи. Удаление отменено, журнал не затронут.");return;}new AlertDialog.Builder(this).setTitle("Удалить запись?").setMessage("Она исчезнет из общего журнала сайта и приложения.").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->io.execute(()->{try{delete("grades/"+recordId+".json");loadDataSync();main.post(()->{toast("Запись удалена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}})).show();}
+    private void renderStudents(){
+        content.addView(txt("Ученики класса 7Б",18,ink,true));
+        ArrayList<String> ids=new ArrayList<>();Iterator<String> it=students.keys();while(it.hasNext())ids.add(it.next());Collections.sort(ids,(a,b)->name(a).compareToIgnoreCase(name(b)));
+        if(ids.isEmpty()){card("Список пуст","Ученики появятся здесь после загрузки данных.");return;}
+        for(String id:ids){JSONObject st=students.optJSONObject(id);String details=st==null?"":st.optString("class","");card(name(id),"Баллы: "+(st==null?100:st.optInt("score",100))+"/100"+(details.isEmpty()?"":" · "+details));}
+    }
     private void renderPoints(){
         content.addView(txt("Баллы класса",18,ink,true));double sum=0;int n=0;Iterator<String>it=students.keys();while(it.hasNext()){JSONObject s=students.optJSONObject(it.next());if(s!=null){sum+=s.optDouble("score",100);n++;}}
         card("Средний балл класса",n==0?"—":Math.round(sum/n)+" / 100");addAction("+ Замечание или заявка",this::newRequest);
