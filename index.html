@@ -237,6 +237,63 @@ main{padding:27px 24px 24px;max-width:1260px}
 @media(max-width:900px){.dashboard-extra,.dashboard-widget-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.dashboard-extra,.dashboard-widget-grid{grid-template-columns:1fr}}
 
+
+
+/* Компактный журнал: все даты и отметки помещаются на экране */
+@media (min-width:761px){
+  .shell{grid-template-columns:210px minmax(0,1fr) 220px}
+  main{min-width:0;padding:18px 12px 22px}
+  .rightRail{padding:14px 10px}
+  .shell>aside:first-child{padding-left:9px;padding-right:9px}
+  .journal-mesh-table-wrap{overflow-x:hidden;max-width:100%}
+  .journal-mesh-table{
+    width:100%;
+    min-width:0;
+    table-layout:fixed;
+    font-size:10px;
+  }
+  .journal-mesh-table th,.journal-mesh-table td{
+    min-width:0;
+    padding:3px 1px;
+    overflow:hidden;
+  }
+  .journal-mesh-table th:first-child,
+  .journal-mesh-table td:first-child{
+    width:155px;
+    min-width:155px;
+    max-width:155px;
+    padding:5px 7px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .journal-mesh-table .date-head,
+  .journal-mesh-table .grade-cell{
+    width:auto;
+    min-width:0;
+    max-width:none;
+  }
+  .journal-mesh-table thead th{height:39px;font-size:9px}
+  .journal-mesh-table .date-head strong{font-size:10px;line-height:1.1}
+  .journal-mesh-table .date-head small{font-size:7px;margin-top:1px}
+  .journal-mesh-table .grade-cell{height:32px;padding:2px 0}
+  .journal-grade-btn{
+    width:21px;
+    min-width:21px;
+    height:22px;
+    padding:0;
+    border-radius:4px;
+    font-size:10px;
+    line-height:1;
+  }
+  .grade-cell-content{gap:0}
+}
+@media (min-width:1120px){
+  .shell{grid-template-columns:210px minmax(0,1fr) 220px}
+}
+@media (max-width:760px){
+  .journal-mesh-table-wrap{overflow-x:auto}
+}
+
 </style>\n</head>
 <body>
 <div id="authView" class="authbg">
