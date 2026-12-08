@@ -313,7 +313,7 @@ public class MainActivity extends Activity {
         }else card("Редактирование","Изменять расписание может главный староста.");
     }
     private void saveScheduleRows(JSONArray rows){
-        io.execute(()->{try{request(DB+"schedule/rows.json?auth="+enc(idToken),"PUT",new JSONObject().put("rows",rows));loadDataSync();main.post(()->{toast("Расписание сохранено и синхронизировано");renderScheduleScreen();});}catch(Exception e){main.post(()->toast(errorText(e)));}});
+        io.execute(()->{try{request(DB+"schedule/rows.json?auth="+enc(idToken),"PUT",rows);loadDataSync();main.post(()->{toast("Расписание сохранено и синхронизировано");renderScheduleScreen();});}catch(Exception e){main.post(()->toast(errorText(e)));}});
     }
     private void renderMore(){
         content.addView(txt("Дополнительные разделы",18,ink,true));addAction("Список учеников",()->{content.removeAllViews();content.addView(txt("Ученики класса",18,ink,true));Iterator<String>it=students.keys();while(it.hasNext()){String id=it.next();card(name(id),"Баллы: "+(students.optJSONObject(id)==null?100:students.optJSONObject(id).optInt("score",100))+"/100");}});
@@ -328,7 +328,7 @@ public class MainActivity extends Activity {
     private JSONObject get(String path)throws Exception{return request(DB+path+"?auth="+enc(idToken),"GET",null);}
     private JSONObject patch(String path,JSONObject data)throws Exception{return request(DB+path+"?auth="+enc(idToken),"PATCH",data);}
     private JSONObject delete(String path)throws Exception{return request(DB+path+"?auth="+enc(idToken),"DELETE",null);}
-    private JSONObject request(String url,String method,JSONObject data)throws Exception{
+    private JSONObject request(String url,String method,Object data)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(20000);if(data!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
         int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[]buf=new byte[4096];int n;while(in!=null&&(n=in.read(buf))!=-1)out.write(buf,0,n);String response=new String(out.toByteArray(),StandardCharsets.UTF_8);c.disconnect();if(code<200||code>=300)throw new Exception("Firebase вернул ошибку "+code+": "+response);if(response.isEmpty()||"null".equals(response))return null;try{return new JSONObject(response);}catch(Exception e){return new JSONObject().put("value",response);}
     }
