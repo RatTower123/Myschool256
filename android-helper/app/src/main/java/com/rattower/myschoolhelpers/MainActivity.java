@@ -281,9 +281,43 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Новое замечание / заявка").setView(box).setNegativeButton("Отмена",null).setPositiveButton("Отправить",(d,w)->{String text=reason.getText().toString().trim();if(text.isEmpty()){toast("Добавьте описание");return;}JSONObject payload=new JSONObject();try{payload.put("studentId",ids.get(who.getSelectedItemPosition()));payload.put("studentName",names.get(who.getSelectedItemPosition()));payload.put("category",cats[cat.getSelectedItemPosition()]);payload.put("delta",vals[delta.getSelectedItemPosition()]);payload.put("reason",text);payload.put("createdBy",uid);payload.put("createdByName",displayName);payload.put("status","pending");payload.put("at",System.currentTimeMillis());}catch(Exception ignored){}io.execute(()->{try{post(DB+"requests.json?auth="+enc(idToken),payload);loadDataSync();main.post(()->{toast("Заявка отправлена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}).show();
     }
     private void decideRequest(String id,boolean approve){io.execute(()->{try{JSONObject r=requests.optJSONObject(id);if(r==null)throw new Exception("Заявка не найдена");JSONObject changes=new JSONObject();changes.put("status",approve?"approved":"rejected");changes.put("reviewedAt",System.currentTimeMillis());changes.put("reviewedBy",uid);patch("requests/"+id+".json",changes);if(approve){String sid=r.optString("studentId");JSONObject st=students.optJSONObject(sid);if(st!=null){int old=st.optInt("score",100),next=Math.max(0,Math.min(100,old+r.optInt("delta")));patch("students/"+sid+".json",new JSONObject().put("score",next));JSONObject h=new JSONObject().put("studentId",sid).put("studentName",name(sid)).put("reason",r.optString("category")+": "+r.optString("reason")).put("delta",next-old).put("score",next).put("requestId",id).put("at",System.currentTimeMillis()).put("approvedBy",uid);post(DB+"history.json?auth="+enc(idToken),h);}}loadDataSync();main.post(()->{toast(approve?"Заявка подтверждена":"Заявка отклонена");renderPage();});}catch(Exception e){main.post(()->toast(errorText(e)));}});}
+    private static final String[] scheduleDays={"Понедельник","Вторник","Среда","Четверг","Пятница"};
+    private JSONArray scheduleRowsArray(){
+        try{return new JSONArray(schedule.optString("value","[]"));}catch(Exception e){return new JSONArray();}
+    }
+    private void renderScheduleScreen(){
+        content.removeAllViews();content.addView(txt("Расписание класса",18,ink,true));
+        JSONArray rows=scheduleRowsArray();
+        if(rows.length()==0){card("Расписание пока не заполнено","Добавьте уроки в режиме администратора или проверьте данные на сайте.");}
+        for(int i=0;i<rows.length();i++){
+            JSONObject lesson=rows.optJSONObject(i);if(lesson==null)continue;
+            JSONArray subjectsForDay=lesson.optJSONArray("lessons");StringBuilder details=new StringBuilder();
+            for(int d=0;d<scheduleDays.length;d++){String val=subjectsForDay==null?"":subjectsForDay.optString(d,"");if(!val.isEmpty())details.append(scheduleDays[d]).append(": ").append(val).append("\n");}
+            card("Урок "+(i+1)+" · "+lesson.optString("time",""),details.length()==0?"Предметы не указаны":details.toString().trim());
+        }
+        if("admin".equals(role)){
+            gap(content,8);addAction("＋ Добавить урок",()->{try{rows.put(new JSONObject().put("time","").put("lessons",new JSONArray()));renderScheduleScreen();}catch(Exception ignored){}});
+            for(int i=0;i<rows.length();i++){
+                final int index=i;JSONObject lesson=rows.optJSONObject(i);if(lesson==null)continue;
+                LinearLayout editor=col();editor.setBackground(shape(Color.WHITE,12));editor.setPadding(dp(12),dp(10),dp(12),dp(10));
+                editor.addView(txt("Редактирование урока "+(i+1),13,ink,true));
+                EditText time=edit("Время, например 08:30–09:15");time.setText(lesson.optString("time",""));editor.addView(time,new LinearLayout.LayoutParams(-1,dp(43)));
+                JSONArray dayValues=lesson.optJSONArray("lessons");EditText[] fields=new EditText[5];
+                for(int d=0;d<5;d++){fields[d]=edit(scheduleDays[d]);fields[d].setText(dayValues==null?"":dayValues.optString(d,""));editor.addView(fields[d],new LinearLayout.LayoutParams(-1,dp(43)));}
+                Button save=btn("Сохранить урок");Button remove=soft("Удалить урок");LinearLayout actions=row();actions.addView(save,new LinearLayout.LayoutParams(0,dp(44),1));actions.addView(remove,new LinearLayout.LayoutParams(0,dp(44),1));editor.addView(actions);
+                save.setOnClickListener(v->{try{JSONObject updated=new JSONObject();JSONArray lessons=new JSONArray();for(EditText field:fields)lessons.put(field.getText().toString().trim());updated.put("time",time.getText().toString().trim());updated.put("lessons",lessons);rows.put(index,updated);saveScheduleRows(rows);}catch(Exception e){toast("Не удалось подготовить расписание");}});
+                remove.setOnClickListener(v->{JSONArray next=new JSONArray();for(int j=0;j<rows.length();j++)if(j!=index)next.put(rows.opt(j));saveScheduleRows(next);});
+                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.bottomMargin=dp(10);content.addView(editor,ep);
+            }
+            addAction("Сохранить всё расписание",()->saveScheduleRows(rows));
+        }else card("Редактирование","Изменять расписание может главный староста.");
+    }
+    private void saveScheduleRows(JSONArray rows){
+        io.execute(()->{try{request(DB+"schedule/rows.json?auth="+enc(idToken),"PUT",new JSONObject().put("rows",rows));loadDataSync();main.post(()->{toast("Расписание сохранено и синхронизировано");renderScheduleScreen();});}catch(Exception e){main.post(()->toast(errorText(e)));}});
+    }
     private void renderMore(){
         content.addView(txt("Дополнительные разделы",18,ink,true));addAction("Список учеников",()->{content.removeAllViews();content.addView(txt("Ученики класса",18,ink,true));Iterator<String>it=students.keys();while(it.hasNext()){String id=it.next();card(name(id),"Баллы: "+(students.optJSONObject(id)==null?100:students.optJSONObject(id).optInt("score",100))+"/100");}});
-        addAction("Расписание",()->{content.removeAllViews();content.addView(txt("Расписание",18,ink,true));if(schedule.length()==0)card("Расписание не загружено","Проверьте данные на сайте mySCHOOL.");else{Object rows=schedule.opt("rows");JSONArray a=rows instanceof JSONArray?(JSONArray)rows:new JSONArray();for(int i=0;i<a.length();i++){JSONObject r=a.optJSONObject(i);if(r!=null)card("Урок "+(i+1),r.optString("time","")+" · "+r.optString("lessons",""));}}});
+        addAction("Расписание",this::renderScheduleScreen);
         addAction("События класса",()->{content.removeAllViews();content.addView(txt("События",18,ink,true));card("Календарь",eventSummary());});
         addAction("Документы",()->{content.removeAllViews();content.addView(txt("Документы класса",18,ink,true));if(documents.length()==0)card("Документов пока нет","Файлы, добавленные на сайте, появятся здесь.");Iterator<String>it=documents.keys();while(it.hasNext()){JSONObject d=documents.optJSONObject(it.next());if(d==null)continue;Button b=soft("Открыть: "+d.optString("title",d.optString("fileName","Документ")));content.addView(b);String url=d.optString("url","");b.setOnClickListener(v->{if(!url.isEmpty())try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){toast("Не удалось открыть документ");}});}});
         addAction("Профиль",()->{content.removeAllViews();content.addView(txt("Профиль",18,ink,true));card(displayName,roleName());card("Учётная запись","UID: "+uid);addAction("Выйти из аккаунта",()->{idToken="";uid="";showLogin();});});
