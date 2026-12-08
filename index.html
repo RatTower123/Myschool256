@@ -822,7 +822,11 @@ window.renderGradebook=()=>{
  const q=($("gradeSearch")?.value||"").trim().toLowerCase();
  const month=currentJournalMonth(),[year,monthNo]=month.split("-").map(Number);
  if(!year||!monthNo){root.innerHTML='<div class="journal-empty">Выберите учебный период</div>';return}
+ const now=new Date();
+ const todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ // Показываем даты только по сегодняшний день: новый столбец появляется в день наступления даты.
  const dates=Array.from({length:new Date(year,monthNo,0).getDate()},(_,i)=>year+"-"+String(monthNo).padStart(2,"0")+"-"+String(i+1).padStart(2,"0"))
+  .filter(d=>d<=todayKey)
   .filter(d=>{const day=new Date(d+"T00:00:00").getDay();return day!==0&&day!==6});
  const kind=journalMode==="attendance"?"attendance":"behavior";
  const subject=kind==="behavior"?$("journalSubject")?.value||"":"";
@@ -857,6 +861,19 @@ window.renderGradebook=()=>{
  const newWrap=root.querySelector(".journal-mesh-table-wrap");
  if(newWrap){newWrap.scrollLeft=savedScrollLeft;newWrap.scrollTop=savedScrollTop;}
 };
+// Автоматически обновляем заголовки журнала после наступления нового календарного дня,
+// даже если страница всё это время открыта.
+let journalDayRolloverTimer=null;
+function scheduleJournalDayRollover(){
+ if(journalDayRolloverTimer)clearTimeout(journalDayRolloverTimer);
+ const now=new Date();
+ const nextDay=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,2);
+ journalDayRolloverTimer=setTimeout(()=>{
+  if($("gradebookTable"))window.renderGradebook();
+  scheduleJournalDayRollover();
+ },Math.max(1000,nextDay-now));
+}
+scheduleJournalDayRollover();
 const defaultSchedule=[
  {time:"08:30–09:15",lessons:["Математика","История","Физика","География","Обществознание"]},
  {time:"09:25–10:10",lessons:["Русский язык","Английский","Литература","Биология","Физкультура"]},
