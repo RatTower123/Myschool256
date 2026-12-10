@@ -1398,4 +1398,66 @@ window.logout=()=>signOut(auth);
  #page-journal .journal-grade-btn{width:25px!important;height:25px!important;font-size:11px!important}
 }
 </style>
+
+<style id="fgis-row-height-reference">
+/* Высота строк по образцу ФГИС «Моя школа» */
+#page-journal .journal-mesh-table tbody tr{
+ height:22px!important;
+}
+#page-journal .journal-mesh-table tbody td{
+ height:22px!important;
+ min-height:22px!important;
+ padding-top:0!important;
+ padding-bottom:0!important;
+ line-height:20px!important;
+}
+#page-journal .journal-mesh-table tbody td.student-name{
+ padding-left:4px!important;
+ padding-right:4px!important;
+}
+#page-journal .journal-mesh-table tbody td.student-name b{
+ font-size:12px!important;
+ line-height:20px!important;
+ font-weight:500!important;
+}
+#page-journal .journal-mesh-table .grade-cell{
+ height:22px!important;
+ min-height:22px!important;
+ padding:0!important;
+}
+#page-journal .journal-mesh-table .grade-cell-content{
+ min-height:20px!important;
+ height:20px!important;
+ padding:0!important;
+ margin:0!important;
+ gap:0!important;
+}
+#page-journal .journal-grade-btn{
+ width:18px!important;
+ min-width:18px!important;
+ height:18px!important;
+ min-height:18px!important;
+ padding:0!important;
+ margin:0 auto!important;
+ border-radius:3px!important;
+ font-size:11px!important;
+ line-height:18px!important;
+}
+#page-journal .journal-mesh-table thead th{
+ padding-top:1px!important;
+ padding-bottom:1px!important;
+}
+@media(max-width:700px){
+ #page-journal .journal-mesh-table tbody tr,
+ #page-journal .journal-mesh-table tbody td{
+  height:23px!important;
+  min-height:23px!important;
+ }
+ #page-journal .journal-grade-btn{
+  width:19px!important;height:19px!important;min-height:19px!important;
+  line-height:19px!important;
+ }
+}
+</style>
+
 </body></html>
