@@ -1005,4 +1005,9 @@ window.logout=()=>signOut(auth);
   const b=document.getElementById("themeSwitch");if(b)b.textContent=document.documentElement.getAttribute("data-theme")==="orange"?"◐ Тема: оранжевая":"◐ Тема: белая";
  });
 })();
-</script></body></html>
+</script><style id="larger-saved-grades">
+/* Увеличиваем только уже выставленные отметки; пустые ячейки остаются компактными. */
+.behavior-journal td.mark-cell:has(.mark-cell-button.has-mark){min-width:48px}
+.behavior-journal .mark-cell-button.has-mark{height:35px;min-height:35px;font-size:18px;font-weight:850;line-height:1;padding:3px 4px;border-radius:6px}
+@media(max-width:700px){.behavior-journal .mark-cell-button.has-mark{font-size:17px;height:34px;min-height:34px}}
+</style></body></html>
