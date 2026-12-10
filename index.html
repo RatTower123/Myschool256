@@ -855,7 +855,7 @@ window.renderGradebook=()=>{
    const shownClass=attendanceMark?"filled mark-att":cls;
    return `<td class="grade-cell"><div class="grade-cell-content"><button type="button" class="journal-grade-btn ${shownClass}" title="${attendanceMark?'Отметка о посещаемости':'Нажмите, чтобы внести или изменить отметку'}" onclick="openJournalMark('${encodeURIComponent(st.id)}','${d}',this)">${shownValue?esc(shownValue):'＋'}</button></div></td>`;
   }).join("");
-  return '<tr><td class="student-name"><b>'+esc(st.name||"")+'</b></td>'+cells+'</tr>';
+  return '<tr><td class="student-name"><span class="student-index">'+(i+1)+'</span><b>'+esc(st.name||"")+'</b></td>'+cells+'</tr>';
  }).join("");
  root.innerHTML='<div class="journal-mesh-table-wrap"><table class="journal-mesh-table"><thead><tr><th>Список учащихся</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
  const newWrap=root.querySelector(".journal-mesh-table-wrap");
@@ -1458,6 +1458,34 @@ window.logout=()=>signOut(auth);
   line-height:19px!important;
  }
 }
+</style>
+
+
+<style id="fgis-reference-table-finish">
+/* Оформление табличной части по предоставленному образцу */
+#page-journal .journal-mesh-table{border-collapse:separate!important;border-spacing:0!important;background:#fff!important;color:#20242b!important;font-family:Arial,"Segoe UI",sans-serif!important;font-size:12px!important}
+#page-journal .journal-mesh-table th,#page-journal .journal-mesh-table td{border-right:1px solid #e1e4e9!important;border-bottom:1px solid #e1e4e9!important}
+#page-journal .journal-mesh-table thead th{height:94px!important;padding:3px 1px!important;background:#f7f8fa!important;color:#555d68!important;font-size:10px!important;font-weight:500!important;vertical-align:middle!important}
+#page-journal .journal-mesh-table thead th:first-child{height:34px!important;background:#fff!important;color:#59616d!important;font-size:11px!important;font-weight:600!important}
+#page-journal .journal-mesh-table .date-head{width:32px!important;min-width:32px!important;max-width:32px!important}
+#page-journal .journal-mesh-table .date-head strong{display:block!important;font-size:11px!important;line-height:15px!important;font-weight:600!important;color:#303944!important}
+#page-journal .journal-mesh-table .date-head small{display:block!important;width:14px!important;height:68px!important;margin:2px auto 0!important;overflow:hidden!important;writing-mode:vertical-rl!important;transform:rotate(180deg)!important;white-space:nowrap!important;text-transform:uppercase!important;font-size:8px!important;line-height:10px!important;color:#69717d!important}
+#page-journal .journal-mesh-table th:first-child,#page-journal .journal-mesh-table td:first-child{width:212px!important;min-width:212px!important;max-width:212px!important;padding:0 6px!important;text-align:left!important;white-space:nowrap!important;background:#fff!important}
+#page-journal .journal-mesh-table tbody tr,#page-journal .journal-mesh-table tbody td{height:22px!important;min-height:22px!important}
+#page-journal .journal-mesh-table tbody td{padding-top:0!important;padding-bottom:0!important;line-height:20px!important;font-size:12px!important}
+#page-journal .journal-mesh-table tbody td.student-name{display:table-cell!important;vertical-align:middle!important}
+#page-journal .journal-mesh-table .student-index{display:inline-block!important;width:17px!important;min-width:17px!important;margin-right:3px!important;color:#a0a6af!important;font-size:11px!important;text-align:right!important;font-weight:400!important}
+#page-journal .journal-mesh-table tbody td.student-name b{font-size:12px!important;line-height:20px!important;font-weight:500!important;color:#252a31!important}
+#page-journal .journal-mesh-table .grade-cell{width:32px!important;min-width:32px!important;max-width:32px!important;height:22px!important;padding:0!important;vertical-align:middle!important}
+#page-journal .journal-mesh-table .grade-cell-content{display:flex!important;align-items:center!important;justify-content:center!important;height:20px!important;min-height:20px!important;padding:0!important;margin:0!important;gap:0!important}
+#page-journal .journal-grade-btn{width:19px!important;min-width:19px!important;height:19px!important;min-height:19px!important;padding:0!important;margin:0 auto!important;border:0!important;border-radius:2px!important;background:transparent!important;color:#303944!important;font-size:11px!important;line-height:19px!important;font-weight:600!important}
+#page-journal .journal-grade-btn.filled{background:#f0f2f5!important}
+#page-journal .journal-grade-btn.mark-2{background:#fff0ee!important;color:#b43c35!important}
+#page-journal .journal-grade-btn.mark-3{background:#fff6e5!important;color:#95600b!important}
+#page-journal .journal-grade-btn.mark-4{background:#edf7ef!important;color:#287a43!important}
+#page-journal .journal-grade-btn.mark-5{background:#e8f5ed!important;color:#176b3b!important}
+#page-journal .journal-grade-btn.mark-att{background:#fff7e7!important;color:#8a5b16!important}
+@media(max-width:700px){#page-journal .journal-mesh-table th:first-child,#page-journal .journal-mesh-table td:first-child{width:170px!important;min-width:170px!important;max-width:170px!important}#page-journal .journal-mesh-table .date-head,#page-journal .journal-mesh-table .grade-cell{width:32px!important;min-width:32px!important;max-width:32px!important}}
 </style>
 
 </body></html>
