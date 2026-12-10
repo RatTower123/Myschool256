@@ -351,7 +351,7 @@ main{padding:27px 24px 24px;max-width:1260px}
  </div>
 </div>
 <div id="appView" class="hidden">
-<header class="top"><div class="logo"><img class="brand-icon" src="logo.svg" alt="mySCHOOL"><span>mySCHOOL</span></div><nav class="topnav"><span>Новости</span><span>Вопросы и ответы</span><button type="button" class="library-top-link" onclick="showPage('library')">▤ Библиотека</button><span>Полезные ссылки</span><span>Опросы</span><a href="https://sferum.ru/" target="_blank" rel="noopener noreferrer" class="sferum-link">Перейти в Сферум ↗</a></nav><div class="top-actions"><button class="top-icon" title="Уведомления">♧<i></i></button><button class="top-icon" title="Сервисы">▦</button><button class="top-search" onclick="showPage('students')">⌕ <span>Поиск</span></button><button class="profile-chip" id="userLabel" onclick="document.getElementById('profileMenu').classList.toggle('hidden')"><span class="avatar-mini">Р</span><span id="userName">Профиль</span>⌄</button><div id="profileMenu" class="profile-menu hidden"><b id="profileMenuName">Пользователь</b><div id="profileMenuRole" class="small" style="padding:0 9px 10px;color:#687995">Роль не назначена</div><button onclick="enterCabinet()">Перейти в портал 7Б →</button><button onclick="showPage('users')">Управление пользователями и ролями</button><button onclick="logout()">Выйти</button></div></div></header>
+<header class="top"><div class="logo"><img class="brand-icon" src="logo.svg" alt="mySCHOOL"><span>mySCHOOL</span></div><nav class="topnav"><span>Новости</span><span>Вопросы и ответы</span><button type="button" class="library-top-link" onclick="showPage('library')">▤ Библиотека</button><span>Полезные ссылки</span><span>Опросы</span><a href="https://sferum.ru/" target="_blank" rel="noopener noreferrer" class="sferum-link">Перейти в Сферум ↗</a></nav><div class="top-actions"><button type="button" class="theme-switch" id="themeSwitch" onclick="toggleColorTheme()" title="Переключить оформление">◐ Тема: белая</button><button class="top-icon" title="Уведомления">♧<i></i></button><button class="top-icon" title="Сервисы">▦</button><button class="top-search" onclick="showPage('students')">⌕ <span>Поиск</span></button><button class="profile-chip" id="userLabel" onclick="document.getElementById('profileMenu').classList.toggle('hidden')"><span class="avatar-mini">Р</span><span id="userName">Профиль</span>⌄</button><div id="profileMenu" class="profile-menu hidden"><b id="profileMenuName">Пользователь</b><div id="profileMenuRole" class="small" style="padding:0 9px 10px;color:#687995">Роль не назначена</div><button onclick="enterCabinet()">Перейти в портал 7Б →</button><button onclick="showPage('users')">Управление пользователями и ролями</button><button onclick="logout()">Выйти</button></div></div></header>
 <div class="shell">
 <aside><div style="width:100%">
 <div class="aside-title">АНАЛИЗ</div>
@@ -967,4 +967,42 @@ window.logout=()=>signOut(auth);
 #behaviorModal .behavior-modal-actions .soft{background:#f5f7fa!important;color:#43536a!important;border:1px solid #dce3eb!important}
 #behaviorModal #deleteBehaviorMarkBtn{background:#fff3f1!important;color:#b9433a!important;border-color:#f0cbc6!important}
 @media(max-width:520px){#behaviorModal .behavior-modal-card{width:250px!important;padding:10px!important}}
-</style></body></html>
+</style><style id="white-orange-theme">
+.theme-switch{padding:7px 10px!important;border:1px solid #e1e5ed!important;background:#fff!important;color:#42516a!important;border-radius:7px!important;font-size:11px!important;white-space:nowrap}
+:root[data-theme="orange"]{--blue:#e87948;--blue2:#d96532;--nav:#292521;--nav2:#211e1b;--bg:#f6f5f3;--line:#e9e2dc;--txt:#292521;--muted:#85776d;--green:#168b69;--red:#d84d5a;--white:#fff}
+:root[data-theme="orange"] .top{background:#292521}
+:root[data-theme="orange"] .logo span{color:#292521}
+:root[data-theme="orange"] .nav:hover,:root[data-theme="orange"] .nav.active{background:#e87948;color:#211711}
+:root[data-theme="orange"] .heading h1:before{background:#e87948}
+:root[data-theme="orange"] .primary{background:#e87948;color:#211711;box-shadow:0 2px 4px #e8794825}
+:root[data-theme="orange"] .soft{background:#fff0e8;color:#a94e27}
+:root[data-theme="orange"] .metric{color:#c96335}
+:root[data-theme="orange"] .notice{background:#fff6f0;border-color:#f3dfd2;border-left-color:#e87948;color:#80543d}
+:root[data-theme="orange"] input:focus,:root[data-theme="orange"] select:focus,:root[data-theme="orange"] textarea:focus{outline-color:#f4c2a8;border-color:#e87948}
+:root[data-theme="orange"] tbody tr:hover{background:#fff8f3}
+:root[data-theme="orange"] .quicklink,:root[data-theme="orange"] .rail-tabs span{color:#bd5d32}
+:root[data-theme="orange"] .rail-tabs span{border-bottom-color:#e87948}
+:root[data-theme="orange"] .datebox{background:#fff0e8;color:#b85b31}
+:root[data-theme="orange"] .tag{background:#fff0e8;color:#ad542d}
+:root[data-theme="orange"] .top-icon,:root[data-theme="orange"] .top-search,:root[data-theme="orange"] .profile-chip{border-color:#55483e;color:#f5e9df;background:#35302b}
+:root[data-theme="orange"] .theme-switch{background:#e87948!important;border-color:#e87948!important;color:#211711!important}
+:root[data-theme="orange"] .authbg{background:#f5eee9}
+:root[data-theme="orange"] .authlogo,:root[data-theme="orange"] .authbrand,:root[data-theme="orange"] .switch,:root[data-theme="orange"] .authbottom{color:#bd5d32}
+:root[data-theme="orange"] .authhint{border-left-color:#e87948;color:#8e4d2e}
+@media(max-width:760px){.theme-switch{font-size:10px!important;padding:6px 7px!important}}
+</style>
+<script>
+(function(){
+ const saved=localStorage.getItem("myschool-color-theme");
+ if(saved==="orange")document.documentElement.setAttribute("data-theme","orange");
+ window.toggleColorTheme=function(){
+  const orange=document.documentElement.getAttribute("data-theme")!=="orange";
+  if(orange){document.documentElement.setAttribute("data-theme","orange");localStorage.setItem("myschool-color-theme","orange")}
+  else{document.documentElement.removeAttribute("data-theme");localStorage.setItem("myschool-color-theme","white")}
+  const b=document.getElementById("themeSwitch");if(b)b.textContent=orange?"◐ Тема: оранжевая":"◐ Тема: белая";
+ };
+ document.addEventListener("DOMContentLoaded",function(){
+  const b=document.getElementById("themeSwitch");if(b)b.textContent=document.documentElement.getAttribute("data-theme")==="orange"?"◐ Тема: оранжевая":"◐ Тема: белая";
+ });
+})();
+</script></body></html>
