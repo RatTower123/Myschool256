@@ -173,7 +173,7 @@ exports.submitSchoolRequest = onCall(async (request) => {
   const contactName = clean(request.data?.contactName, 120);
   const contactEmail = clean(request.data?.contactEmail, 180).toLowerCase();
   const note = clean(request.data?.note, 700);
-  if (!schoolName || !city || !contactName || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) {
+  if (!schoolName || !city || !contactName || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(contactEmail)) {
     throw new HttpsError("invalid-argument", "Заполните корректно название школы, город, ФИО и электронную почту.");
   }
   const existing = await firestore.collection("schoolRequests").where("ownerUid", "==", request.auth.uid).where("status", "==", "pending").limit(1).get();
