@@ -1207,4 +1207,50 @@ window.logout=()=>signOut(auth);
  #page-journal .journal-grade-btn{width:32px;min-width:32px;height:32px;font-size:14px}
 }
 </style>
+
+<style id="tor-fit-all-dates">
+/* Все календарные столбцы помещаются в ширину журнала без горизонтальной прокрутки */
+@media(min-width:701px){
+ #page-journal .journal-mesh-table-wrap{
+  width:100%!important;max-width:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+ }
+ #page-journal .journal-mesh-table{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;
+ }
+ #page-journal .journal-mesh-table th,
+ #page-journal .journal-mesh-table td{
+  min-width:0!important;max-width:none;
+  box-sizing:border-box;padding-left:1px!important;padding-right:1px!important;
+ }
+ #page-journal .journal-mesh-table th:first-child,
+ #page-journal .journal-mesh-table td:first-child{
+  width:clamp(145px,22%,205px)!important;
+  min-width:clamp(145px,22%,205px)!important;
+  max-width:clamp(145px,22%,205px)!important;
+  padding-left:9px!important;padding-right:6px!important;
+ }
+ #page-journal .journal-mesh-table .date-head,
+ #page-journal .journal-mesh-table .grade-cell{
+  width:auto!important;min-width:0!important;max-width:none!important;
+ }
+ #page-journal .journal-mesh-table .date-head{padding:3px 0!important}
+ #page-journal .journal-mesh-table .date-head strong{font-size:12px!important}
+ #page-journal .journal-mesh-table .date-head small{font-size:8px!important;letter-spacing:-.03em}
+ #page-journal .journal-mesh-table .grade-cell{height:40px!important;padding:1px 0!important}
+ #page-journal .journal-grade-btn{
+  width:min(28px,100%)!important;min-width:0!important;height:29px!important;
+  padding:0!important;margin:0 auto!important;font-size:13px!important;
+ }
+ #page-journal .journal-mesh-table tbody td.student-name b{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block
+ }
+}
+@media(max-width:700px){
+ /* На узком телефоне сохраняем читаемый размер ячеек; прокрутка доступна только на мобильном */
+ #page-journal .journal-mesh-table-wrap{overflow-x:auto!important}
+ #page-journal .journal-mesh-table{width:max-content!important;min-width:850px!important;table-layout:fixed!important}
+}
+</style>
 </body></html>
