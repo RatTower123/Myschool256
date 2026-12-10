@@ -162,3 +162,65 @@ exports.rejectVkLinkRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request) 
   });
   return { success: true };
 });
+
+
+// Заявки на создание независимого пространства школы. Доступ к данным других школ не выдаётся.
+exports.submitSchoolRequest = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Войдите в mySCHOOL, чтобы отправить заявку.");
+  const clean = (v, max) => String(v || "").trim().slice(0, max);
+  const schoolName = clean(request.data?.schoolName, 160);
+  const city = clean(request.data?.city, 100);
+  const contactName = clean(request.data?.contactName, 120);
+  const contactEmail = clean(request.data?.contactEmail, 180).toLowerCase();
+  const note = clean(request.data?.note, 700);
+  if (!schoolName || !city || !contactName || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) {
+    throw new HttpsError("invalid-argument", "Заполните корректно название школы, город, ФИО и электронную почту.");
+  }
+  const existing = await firestore.collection("schoolRequests").where("ownerUid", "==", request.auth.uid).where("status", "==", "pending").limit(1).get();
+  if (!existing.empty) throw new HttpsError("already-exists", "У вас уже есть заявка, ожидающая рассмотрения.");
+  const ref = await firestore.collection("schoolRequests").add({
+    schoolName, city, contactName, contactEmail, note,
+    ownerUid: request.auth.uid, status: "pending",
+    createdAt: Date.now()
+  });
+  return { success: true, requestId: ref.id };
+});
+
+exports.listSchoolRequests = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
+  requireAdmin(request);
+  const snap = await firestore.collection("schoolRequests").where("status", "==", "pending").orderBy("createdAt", "desc").get();
+  return { requests: snap.docs.map(doc => ({ id: doc.id, ...doc.data() })) };
+});
+
+exports.approveSchoolRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
+  requireAdmin(request);
+  const requestId = String(request.data?.requestId || "");
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(requestId)) throw new HttpsError("invalid-argument", "Некорректная заявка.");
+  const requestRef = firestore.collection("schoolRequests").doc(requestId);
+  let schoolId = "";
+  await firestore.runTransaction(async tx => {
+    const snap = await tx.get(requestRef);
+    if (!snap.exists || snap.data().status !== "pending") throw new HttpsError("not-found", "Заявка уже обработана или не найдена.");
+    const data = snap.data();
+    const schoolRef = firestore.collection("schools").doc();
+    schoolId = schoolRef.id;
+    tx.create(schoolRef, {
+      schoolId, name: data.schoolName, city: data.city,
+      ownerUid: data.ownerUid, status: "approved_setup_required",
+      createdAt: Date.now(), createdBy: request.auth.uid
+    });
+    tx.update(requestRef, { status: "approved", schoolId, approvedAt: Date.now(), approvedBy: request.auth.uid });
+  });
+  return { success: true, schoolId, accessEnabled: false };
+});
+
+exports.rejectSchoolRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
+  requireAdmin(request);
+  const requestId = String(request.data?.requestId || "");
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(requestId)) throw new HttpsError("invalid-argument", "Некорректная заявка.");
+  const ref = firestore.collection("schoolRequests").doc(requestId);
+  const snap = await ref.get();
+  if (!snap.exists || snap.data().status !== "pending") throw new HttpsError("not-found", "Заявка уже обработана или не найдена.");
+  await ref.update({ status: "rejected", rejectedAt: Date.now(), rejectedBy: request.auth.uid });
+  return { success: true };
+});
