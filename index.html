@@ -1253,4 +1253,88 @@ window.logout=()=>signOut(auth);
  #page-journal .journal-mesh-table{width:max-content!important;min-width:850px!important;table-layout:fixed!important}
 }
 </style>
+
+<style id="complete-orange-theme">
+/* Полная оранжевая тема: единые цвета для всех разделов, форм и таблиц */
+:root[data-theme="orange"]{
+ --bg:#f6f2ef;--surface:#fff;--surface-2:#fff8f4;--text:#302923;
+ --muted:#88796e;--border:#eadfd7;--accent:#e87948;--accent-dark:#b9562d;
+ --primary:#e87948;--primary-hover:#d96737;--focus:rgba(232,121,72,.22);
+ color-scheme:light;
+}
+:root[data-theme="orange"] body,
+:root[data-theme="orange"] .app,
+:root[data-theme="orange"] main,
+:root[data-theme="orange"] .main-content,
+:root[data-theme="orange"] .content,
+:root[data-theme="orange"] .page,
+:root[data-theme="orange"] .page-content{background:#f6f2ef;color:#302923}
+:root[data-theme="orange"] .sidebar,
+:root[data-theme="orange"] aside,
+:root[data-theme="orange"] .topbar,
+:root[data-theme="orange"] header.app-header,
+:root[data-theme="orange"] .navbar{background:#292521!important;color:#fff!important;border-color:#40352e!important}
+:root[data-theme="orange"] .sidebar a,
+:root[data-theme="orange"] .sidebar button,
+:root[data-theme="orange"] .topbar a,
+:root[data-theme="orange"] .topbar button{color:#f8eee8}
+:root[data-theme="orange"] .sidebar a.active,
+:root[data-theme="orange"] .sidebar button.active,
+:root[data-theme="orange"] .nav-item.active,
+:root[data-theme="orange"] .menu-item.active{background:#493329!important;color:#ffad83!important;border-color:#e87948!important}
+:root[data-theme="orange"] button.primary,
+:root[data-theme="orange"] .btn-primary,
+:root[data-theme="orange"] .primary-btn,
+:root[data-theme="orange"] .action-primary,
+:root[data-theme="orange"] .submit-btn{background:#e87948!important;border-color:#e87948!important;color:#fff!important}
+:root[data-theme="orange"] button.primary:hover,
+:root[data-theme="orange"] .btn-primary:hover,
+:root[data-theme="orange"] .primary-btn:hover{background:#d96737!important}
+:root[data-theme="orange"] button:not(.theme-switch),
+:root[data-theme="orange"] input,
+:root[data-theme="orange"] select,
+:root[data-theme="orange"] textarea{accent-color:#e87948}
+:root[data-theme="orange"] input:not([type=checkbox]):not([type=radio]),
+:root[data-theme="orange"] select,
+:root[data-theme="orange"] textarea{background:#fff;color:#302923;border-color:#e4d7ce}
+:root[data-theme="orange"] input:focus,
+:root[data-theme="orange"] select:focus,
+:root[data-theme="orange"] textarea:focus{outline-color:#e87948;border-color:#e87948;box-shadow:0 0 0 3px rgba(232,121,72,.14)}
+:root[data-theme="orange"] .card,
+:root[data-theme="orange"] .panel,
+:root[data-theme="orange"] .modal,
+:root[data-theme="orange"] .dialog,
+:root[data-theme="orange"] .dropdown-menu,
+:root[data-theme="orange"] .popover,
+:root[data-theme="orange"] .widget,
+:root[data-theme="orange"] .stat-card,
+:root[data-theme="orange"] .section-card,
+:root[data-theme="orange"] .profile-card,
+:root[data-theme="orange"] .settings-card{background:#fff;color:#302923;border-color:#eadfd7}
+:root[data-theme="orange"] .modal-header,
+:root[data-theme="orange"] .panel-header,
+:root[data-theme="orange"] .card-header{background:#fff8f4;color:#74452f;border-color:#eadfd7}
+:root[data-theme="orange"] .badge,
+:root[data-theme="orange"] .chip,
+:root[data-theme="orange"] .tag,
+:root[data-theme="orange"] .pill{background:#fff0e8;color:#a94e27;border-color:#f0d2c2}
+:root[data-theme="orange"] .tabs,
+:root[data-theme="orange"] .tab-list{border-color:#eadfd7}
+:root[data-theme="orange"] .tabs .active,
+:root[data-theme="orange"] .tab.active{color:#b9562d;border-color:#e87948;background:#fff7f2}
+:root[data-theme="orange"] table:not(.journal-mesh-table){color:#302923}
+:root[data-theme="orange"] table:not(.journal-mesh-table) th{background:#fff0e8;color:#805139;border-color:#ead9ce}
+:root[data-theme="orange"] table:not(.journal-mesh-table) td{background:#fff;border-color:#eee5df}
+:root[data-theme="orange"] table:not(.journal-mesh-table) tr:nth-child(even) td{background:#fffaf7}
+:root[data-theme="orange"] hr,
+:root[data-theme="orange"] .divider{border-color:#eadfd7}
+:root[data-theme="orange"] a{color:#b9562d}
+:root[data-theme="orange"] .muted,
+:root[data-theme="orange"] small,
+:root[data-theme="orange"] .subtitle,
+:root[data-theme="orange"] .hint{color:#88796e}
+:root[data-theme="orange"] .toast,
+:root[data-theme="orange"] .notification{background:#332a25;color:#fff;border-color:#594337}
+:root[data-theme="orange"] .theme-switch{background:#493329!important;color:#ffd2bc!important;border:1px solid #9a5a3d!important}
+</style>
 </body></html>
