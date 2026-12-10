@@ -1611,3 +1611,25 @@ window.logout=()=>signOut(auth);
 </style>
 
 <script>window.finishBootScreen=()=>{const el=document.getElementById("bootScreen");if(el&&!el.classList.contains("is-hidden")){el.classList.add("is-hidden");setTimeout(()=>el.remove(),400)}};window.addEventListener("load",()=>{setTimeout(()=>window.finishBootScreen(),10000)});</script>\n</body></html>
+
+
+<style id="public-start-white-background">
+/* Белый фон только у самой первой страницы перед входом */
+#startView.public-start{
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#18233a!important;
+}
+#startView .public-top{
+  border-bottom-color:#e8ebf0!important;
+}
+#startView .preview-glow{
+  background:radial-gradient(circle,#f3f5f8 0,#fafbfc 48%,transparent 72%)!important;
+}
+#startView .preview-window{
+  background:#ffffff!important;
+  border-color:#edf0f4!important;
+  box-shadow:0 20px 55px rgba(30,45,70,.10),0 2px 8px rgba(30,45,70,.04)!important;
+}
+#startView .preview-head{background:#ffffff!important}
+</style>
