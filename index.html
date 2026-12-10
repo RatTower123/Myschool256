@@ -1633,3 +1633,43 @@ window.logout=()=>signOut(auth);
 }
 #startView .preview-head{background:#ffffff!important}
 </style>
+
+
+<style id="journal-entry-monitor-style">
+#journal-entry-monitor{z-index:1000000;opacity:0;visibility:hidden;pointer-events:none}
+#journal-entry-monitor.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+#journal-entry-monitor .boot-title{font-size:17px}
+</style>
+<div id="journal-entry-monitor" class="boot-screen" role="status" aria-live="polite">
+ <div class="boot-panel">
+  <div class="boot-monitor">
+   <div class="boot-monitor-screen">
+    <div class="boot-screen-brand"><img src="logo.svg" alt=""><span>mySCHOOL</span></div>
+    <div class="boot-screen-lines"><i></i><i></i><i></i></div>
+    <div class="boot-screen-progress"><i></i></div>
+   </div>
+   <div class="boot-monitor-neck"></div><div class="boot-monitor-foot"></div>
+  </div>
+  <div class="boot-title">Открываем электронный журнал</div>
+  <div class="boot-subtitle">Загружаем оценки и посещаемость</div>
+  <div class="boot-dots"><i></i><i></i><i></i></div>
+ </div>
+</div>
+<script id="journal-entry-monitor-script">
+(()=>{
+ const originalShowPage=window.showPage;
+ let journalTimer=null;
+ window.showPage=function(page){
+   const monitor=document.getElementById("journal-entry-monitor");
+   if(page==="journal" && monitor){
+     clearTimeout(journalTimer);
+     monitor.classList.add("is-visible");
+     originalShowPage(page);
+     journalTimer=setTimeout(()=>monitor.classList.remove("is-visible"),1100);
+     return;
+   }
+   if(monitor)monitor.classList.remove("is-visible");
+   return originalShowPage(page);
+ };
+})();
+</script>
