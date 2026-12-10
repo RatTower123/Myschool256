@@ -1337,4 +1337,65 @@ window.logout=()=>signOut(auth);
 :root[data-theme="orange"] .notification{background:#332a25;color:#fff;border-color:#594337}
 :root[data-theme="orange"] .theme-switch{background:#493329!important;color:#ffd2bc!important;border:1px solid #9a5a3d!important}
 </style>
+
+<style id="compact-fgis-journal">
+/* Более плотная сетка журнала: уменьшаем высоту строк, ширину дат и элементы оценок */
+#page-journal .journal-mesh-table-wrap{
+ width:100%!important;max-width:100%!important;overflow-x:hidden!important;
+}
+#page-journal .journal-mesh-table{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ table-layout:fixed!important;font-size:11px!important;
+}
+#page-journal .journal-mesh-table thead th{
+ height:34px!important;padding:2px 1px!important;font-size:9px!important;
+}
+#page-journal .journal-mesh-table th:first-child,
+#page-journal .journal-mesh-table td:first-child{
+ width:clamp(112px,18%,170px)!important;
+ min-width:clamp(112px,18%,170px)!important;
+ max-width:clamp(112px,18%,170px)!important;
+ padding:3px 6px!important;
+}
+#page-journal .journal-mesh-table .date-head,
+#page-journal .journal-mesh-table .grade-cell{
+ width:auto!important;min-width:0!important;max-width:none!important;
+ padding:1px 0!important;
+}
+#page-journal .journal-mesh-table .date-head strong{
+ font-size:10px!important;line-height:12px!important;
+}
+#page-journal .journal-mesh-table .date-head small{
+ font-size:7px!important;line-height:8px!important;margin-top:0!important;
+}
+#page-journal .journal-mesh-table .grade-cell{
+ height:31px!important;min-height:31px!important;
+}
+#page-journal .journal-mesh-table .grade-cell-content{
+ min-height:27px!important;gap:0!important;
+}
+#page-journal .journal-grade-btn{
+ width:23px!important;min-width:0!important;height:23px!important;
+ min-height:23px!important;padding:0!important;margin:0 auto!important;
+ border-radius:4px!important;font-size:11px!important;line-height:1!important;
+}
+#page-journal .journal-mesh-table tbody td.student-name b{
+ font-size:10px!important;line-height:1.15!important;
+}
+#page-journal .journal-mesh-table .student-index{
+ width:20px!important;min-width:20px!important;padding:1px!important;font-size:9px!important;
+}
+#page-journal .journal-mesh-table .average-cell{
+ width:34px!important;min-width:34px!important;font-size:10px!important;
+}
+@media(max-width:700px){
+ #page-journal .journal-mesh-table-wrap{overflow-x:auto!important}
+ #page-journal .journal-mesh-table{width:max-content!important;min-width:760px!important}
+ #page-journal .journal-mesh-table th:first-child,
+ #page-journal .journal-mesh-table td:first-child{width:150px!important;min-width:150px!important;max-width:150px!important}
+ #page-journal .journal-mesh-table .date-head,
+ #page-journal .journal-mesh-table .grade-cell{width:34px!important;min-width:34px!important;max-width:34px!important}
+ #page-journal .journal-grade-btn{width:25px!important;height:25px!important;font-size:11px!important}
+}
+</style>
 </body></html>
