@@ -1743,7 +1743,35 @@ window.logout=()=>signOut(auth);
 #authView button[onclick="startVkLogin()"]:disabled{opacity:.6;cursor:wait}
 #authError{overflow-wrap:anywhere;line-height:1.45}
 </style>
-\n</body></html>
+\n
+<style id="dashboard-widgets-wide-v109">
+/* Рабочий стол после входа: расширяем область виджетов */
+@media (min-width: 1121px){
+  body:has(#page-home:not(.hidden)) .shell{grid-template-columns:230px minmax(0,1fr)}
+  body:has(#page-home:not(.hidden)) .rightRail{display:none}
+  body:has(#page-home:not(.hidden)) main{width:100%;max-width:none;min-width:0;padding:24px 30px 32px}
+  body:has(#page-home:not(.hidden)) .workspace-grid{grid-template-columns:minmax(0,1.45fr) minmax(300px,.9fr);gap:18px}
+  body:has(#page-home:not(.hidden)) .dashboard-extra{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body:has(#page-home:not(.hidden)) .dashboard-widget-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  body:has(#page-home:not(.hidden)) .widget{height:100%}
+}
+@media (min-width:761px) and (max-width:1120px){
+  body:has(#page-home:not(.hidden)) .shell{grid-template-columns:220px minmax(0,1fr)}
+  body:has(#page-home:not(.hidden)) .rightRail{display:none}
+  body:has(#page-home:not(.hidden)) main{max-width:none;width:100%;padding:20px 22px 28px}
+}
+@media (max-width:900px){
+  body:has(#page-home:not(.hidden)) .workspace-grid,
+  body:has(#page-home:not(.hidden)) .dashboard-extra{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  body:has(#page-home:not(.hidden)) .workspace-grid,
+  body:has(#page-home:not(.hidden)) .dashboard-extra,
+  body:has(#page-home:not(.hidden)) .dashboard-widget-grid{grid-template-columns:1fr}
+  body:has(#page-home:not(.hidden)) main{padding:16px 12px 22px}
+}
+</style>
+</body></html>
 
 
 <style id="public-start-white-background">
