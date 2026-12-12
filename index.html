@@ -498,7 +498,7 @@ main{padding:27px 24px 24px;max-width:1260px}
  </div>
 </div>
 <div id="appView" class="hidden">
-<header class="top"><div class="logo"><img class="brand-icon" src="logo.svg" alt="mySCHOOL"><span>mySCHOOL</span></div><nav class="topnav"><span>Новости</span><span>Вопросы и ответы</span><button type="button" class="library-top-link" onclick="showPage('library')">▤ Библиотека</button><span>Полезные ссылки</span><span>Опросы</span><a href="https://sferum.ru/" target="_blank" rel="noopener noreferrer" class="sferum-link">Перейти в Сферум ↗</a></nav><div class="top-actions"><span class="site-version" title="Версия сайта">v1.0.5</span><button type="button" class="theme-switch" id="themeSwitch" onclick="toggleColorTheme()" title="Переключить оформление">◐ Тема: белая</button><button class="top-icon" title="Уведомления">♧<i></i></button><button class="top-icon" title="Сервисы">▦</button><button class="top-search" onclick="showPage('students')">⌕ <span>Поиск</span></button><button class="profile-chip" id="userLabel" onclick="document.getElementById('profileMenu').classList.toggle('hidden')"><span class="avatar-mini">Р</span><span id="userName">Профиль</span>⌄</button><div id="profileMenu" class="profile-menu hidden"><b id="profileMenuName">Пользователь</b><div id="profileMenuRole" class="small" style="padding:0 9px 10px;color:#687995">Роль не назначена</div><button onclick="enterCabinet()">Перейти в портал 7Б →</button><button onclick="showPage('users')">Управление пользователями и ролями</button><button onclick="logout()">Выйти</button></div></div></header>
+<header class="top"><div class="logo"><img class="brand-icon" src="logo.svg" alt="mySCHOOL"><span>mySCHOOL</span></div><nav class="topnav"><span>Новости</span><span>Вопросы и ответы</span><button type="button" class="library-top-link" onclick="showPage('library')">▤ Библиотека</button><span>Полезные ссылки</span><span>Опросы</span><a href="https://sferum.ru/" target="_blank" rel="noopener noreferrer" class="sferum-link">Перейти в Сферум ↗</a></nav><div class="top-actions"><span class="site-version" title="Версия сайта">v1.0.6</span><button type="button" class="theme-switch" id="themeSwitch" onclick="toggleColorTheme()" title="Переключить оформление">◐ Тема: белая</button><button class="top-icon" title="Уведомления">♧<i></i></button><button class="top-icon" title="Сервисы">▦</button><button class="top-search" onclick="showPage('students')">⌕ <span>Поиск</span></button><button class="profile-chip" id="userLabel" onclick="document.getElementById('profileMenu').classList.toggle('hidden')"><span class="avatar-mini">Р</span><span id="userName">Профиль</span>⌄</button><div id="profileMenu" class="profile-menu hidden"><b id="profileMenuName">Пользователь</b><div id="profileMenuRole" class="small" style="padding:0 9px 10px;color:#687995">Роль не назначена</div><button onclick="enterCabinet()">Перейти в портал 7Б →</button><button onclick="showPage('users')">Управление пользователями и ролями</button><button onclick="logout()">Выйти</button></div></div></header>
 <div class="shell">
 <aside><div style="width:100%">
 <div class="aside-title">АНАЛИЗ</div>
@@ -1650,7 +1650,33 @@ window.logout=()=>signOut(auth);
 @media(max-width:700px){#page-journal .journal-mesh-table th:first-child,#page-journal .journal-mesh-table td:first-child{width:170px!important;min-width:170px!important;max-width:170px!important}#page-journal .journal-mesh-table .date-head,#page-journal .journal-mesh-table .grade-cell{width:32px!important;min-width:32px!important;max-width:32px!important}}
 </style>
 
-<script>window.finishBootScreen=()=>{const el=document.getElementById("bootScreen");if(el&&!el.classList.contains("is-hidden")){el.classList.add("is-hidden");setTimeout(()=>el.remove(),400)}};window.addEventListener("load",()=>{setTimeout(()=>window.finishBootScreen(),10000)});</script>\n</body></html>
+<script>window.finishBootScreen=()=>{const el=document.getElementById("bootScreen");if(el&&!el.classList.contains("is-hidden")){el.classList.add("is-hidden");setTimeout(()=>el.remove(),400)}};window.addEventListener("load",()=>{setTimeout(()=>window.finishBootScreen(),10000)});</script>\n
+<style id="journal-compact-v106">
+/* Компактный размер ячеек журнала */
+#page-journal .journal-mesh-table{min-width:0!important;font-size:11px!important}
+#page-journal .journal-mesh-table thead th{height:76px!important;padding:2px 0!important}
+#page-journal .journal-mesh-table .date-head{width:25px!important;min-width:25px!important;max-width:25px!important}
+#page-journal .journal-mesh-table .date-head strong{font-size:10px!important;line-height:13px!important}
+#page-journal .journal-mesh-table .date-head small{height:48px!important;font-size:7px!important;line-height:8px!important}
+#page-journal .journal-mesh-table th:first-child,
+#page-journal .journal-mesh-table td:first-child{width:180px!important;min-width:180px!important;max-width:180px!important;padding-left:5px!important;padding-right:5px!important}
+#page-journal .journal-mesh-table tbody tr,
+#page-journal .journal-mesh-table tbody td{height:25px!important;min-height:25px!important}
+#page-journal .journal-mesh-table tbody td{font-size:11px!important;line-height:23px!important}
+#page-journal .journal-mesh-table tbody td.student-name b{font-size:11px!important;line-height:18px!important}
+#page-journal .journal-mesh-table .grade-cell{width:25px!important;min-width:25px!important;max-width:25px!important;height:25px!important}
+#page-journal .journal-mesh-table .grade-cell-content{height:23px!important;min-height:23px!important}
+#page-journal .journal-grade-btn{width:21px!important;min-width:21px!important;height:21px!important;min-height:21px!important;font-size:11px!important;line-height:21px!important}
+#page-journal .journal-mesh-table .student-index{width:15px!important;min-width:15px!important;font-size:10px!important}
+@media(max-width:700px){
+ #page-journal .journal-mesh-table th:first-child,
+ #page-journal .journal-mesh-table td:first-child{width:150px!important;min-width:150px!important;max-width:150px!important}
+ #page-journal .journal-mesh-table .date-head,
+ #page-journal .journal-mesh-table .grade-cell{width:27px!important;min-width:27px!important;max-width:27px!important}
+}
+</style>
+
+</body></html>
 
 
 <style id="public-start-white-background">
