@@ -224,3 +224,72 @@ exports.rejectSchoolRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request) 
   await ref.update({ status: "rejected", rejectedAt: Date.now(), rejectedBy: request.auth.uid });
   return { success: true };
 });
+
+
+// SPACE HOME: общие аккаунты Firebase Authentication проекта mySCHOOL.
+const SPACE_HOME_ROLES = ["dispatcher", "resident"];
+exports.getSpaceHomeProfile = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Сначала войдите через аккаунт mySCHOOL.");
+  const snap = await db.ref(`spaceHomeUsers/${request.auth.uid}`).get();
+  if (!snap.exists()) throw new HttpsError("permission-denied", "Для аккаунта ещё не назначена роль SPACE HOME. Обратитесь к администратору.");
+  return { uid: request.auth.uid, ...snap.val() };
+});
+
+exports.listSpaceHomeUsers = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
+  requireAdmin(request);
+  const [profilesSnap, rolesSnap] = await Promise.all([
+    db.ref("users").get(),
+    db.ref("spaceHomeUsers").get()
+  ]);
+  const profiles = profilesSnap.val() || {};
+  const roles = rolesSnap.val() || {};
+  const ids = [...new Set([...Object.keys(profiles), ...Object.keys(roles)])].slice(0, 300);
+  const users = await Promise.all(ids.map(async uid => {
+    let account = null;
+    try { account = await admin.auth().getUser(uid); } catch (_) {}
+    const profile = profiles[uid] || {};
+    const space = roles[uid] || {};
+    return {
+      uid,
+      email: account?.email || "",
+      displayName: String(space.displayName || profile.displayName || account?.displayName || "Пользователь").slice(0, 120),
+      role: SPACE_HOME_ROLES.includes(space.role) ? space.role : "",
+      mySchoolRole: String(profile.role || "")
+    };
+  }));
+  return { users };
+});
+
+exports.createSpaceHomeUser = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
+  requireAdmin(request);
+  const email = String(request.data?.email || "").trim().toLowerCase();
+  const password = String(request.data?.password || "");
+  const displayName = String(request.data?.displayName || "").trim().slice(0, 120);
+  const role = String(request.data?.role || "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpsError("invalid-argument", "Укажите корректную электронную почту mySCHOOL.");
+  if (password.length < 6) throw new HttpsError("invalid-argument", "Пароль должен содержать не менее 6 символов.");
+  if (!displayName) throw new HttpsError("invalid-argument", "Укажите имя пользователя.");
+  if (!SPACE_HOME_ROLES.includes(role)) throw new HttpsError("invalid-argument", "Выберите допустимую роль.");
+  let user;
+  try {
+    user = await admin.auth().createUser({ email, password, displayName });
+  } catch (e) {
+    if (e.code === "auth/email-already-exists") throw new HttpsError("already-exists", "Аккаунт с такой почтой уже существует. Найдите его в списке и назначьте роль.");
+    throw new HttpsError("internal", "Не удалось создать аккаунт Firebase Authentication.");
+  }
+  await db.ref(`users/${user.uid}`).set({ displayName, role: "pending", createdAt: Date.now(), source: "space-home" });
+  await db.ref(`spaceHomeUsers/${user.uid}`).set({ displayName, role, createdAt: Date.now(), createdBy: request.auth.uid });
+  return { uid: user.uid, email, displayName, role };
+});
+
+exports.setSpaceHomeUserRole = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
+  requireAdmin(request);
+  const uid = String(request.data?.uid || "");
+  const role = String(request.data?.role || "");
+  if (!uid || uid.length > 128 || !SPACE_HOME_ROLES.includes(role)) throw new HttpsError("invalid-argument", "Проверьте пользователя и роль.");
+  try { await admin.auth().getUser(uid); } catch (_) { throw new HttpsError("not-found", "Аккаунт Firebase не найден."); }
+  const profile = await db.ref(`users/${uid}`).get();
+  const displayName = String(profile.val()?.displayName || "Пользователь").slice(0, 120);
+  await db.ref(`spaceHomeUsers/${uid}`).update({ displayName, role, updatedAt: Date.now(), updatedBy: request.auth.uid });
+  return { success: true };
+});
