@@ -1676,6 +1676,31 @@ window.logout=()=>signOut(auth);
 }
 </style>
 
+
+<style id="journal-compact-height-v107">
+/* Компактная высота строк журнала — версия 1.07 */
+#page-journal .journal-mesh-table tbody tr{height:33px!important}
+#page-journal .journal-mesh-table tbody td{
+ height:33px!important;min-height:33px!important;
+ padding-top:0!important;padding-bottom:0!important;
+ line-height:31px!important;vertical-align:middle!important
+}
+#page-journal .journal-mesh-table tbody td.student-name{padding-left:6px!important;padding-right:6px!important}
+#page-journal .journal-mesh-table tbody td.student-name b{font-size:12px!important;line-height:31px!important}
+#page-journal .journal-mesh-table .grade-cell{height:33px!important;min-height:33px!important;padding:0!important}
+#page-journal .journal-mesh-table .grade-cell-content{height:31px!important;min-height:31px!important;padding:0!important;margin:0!important;gap:0!important}
+#page-journal .journal-grade-btn{height:25px!important;min-height:25px!important;width:23px!important;min-width:23px!important;line-height:25px!important;font-size:12px!important;margin:0 auto!important;padding:0!important}
+#page-journal .journal-mesh-table thead th{height:30px!important;min-height:30px!important;padding:1px 1px!important;line-height:27px!important}
+#page-journal .journal-mesh-table thead th:first-child{height:30px!important}
+#page-journal .journal-mesh-table .date-head strong{font-size:10px!important;line-height:27px!important}
+#page-journal .journal-mesh-table .date-head small{display:none!important}
+@media(max-width:700px){
+ #page-journal .journal-mesh-table tbody tr,
+ #page-journal .journal-mesh-table tbody td{height:33px!important;min-height:33px!important}
+ #page-journal .journal-grade-btn{height:25px!important;min-height:25px!important;line-height:25px!important}
+}
+</style>
+
 </body></html>
 
 
