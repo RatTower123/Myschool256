@@ -166,22 +166,22 @@ exports.rejectVkLinkRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request) 
 
 // Заявки на создание независимого пространства школы. Доступ к данным других школ не выдаётся.
 exports.submitSchoolRequest = onCall(async (request) => {
-  if (!request.auth) throw new HttpsError("unauthenticated", "Войдите в mySCHOOL, чтобы отправить заявку.");
   const clean = (v, max) => String(v || "").trim().slice(0, max);
   const schoolName = clean(request.data?.schoolName, 160);
   const city = clean(request.data?.city, 100);
   const contactName = clean(request.data?.contactName, 120);
   const contactEmail = clean(request.data?.contactEmail, 180).toLowerCase();
   const note = clean(request.data?.note, 700);
-  if (!schoolName || !city || !contactName || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(contactEmail)) {
-    throw new HttpsError("invalid-argument", "Заполните корректно название школы, город, ФИО и электронную почту.");
+  if (!schoolName || !city || !contactName) {
+    throw new HttpsError("invalid-argument", "Укажите название школы, город и ФИО заявителя.");
   }
-  const existing = await firestore.collection("schoolRequests").where("ownerUid", "==", request.auth.uid).where("status", "==", "pending").limit(1).get();
-  if (!existing.empty) throw new HttpsError("already-exists", "У вас уже есть заявка, ожидающая рассмотрения.");
+  if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) {
+    throw new HttpsError("invalid-argument", "Проверьте контактную почту или оставьте поле пустым.");
+  }
   const ref = await firestore.collection("schoolRequests").add({
     schoolName, city, contactName, contactEmail, note,
-    ownerUid: request.auth.uid, status: "pending",
-    createdAt: Date.now()
+    ownerUid: request.auth?.uid || null,
+    source: "public", status: "pending", createdAt: Date.now()
   });
   return { success: true, requestId: ref.id };
 });
