@@ -707,7 +707,7 @@ main{padding:27px 24px 24px;max-width:1260px}
 </div>
 
 <div id="schoolRequestModal" class="hidden" style="position:fixed;inset:0;z-index:120000;background:#17243a66;display:flex;align-items:center;justify-content:center;padding:16px"><div style="width:min(520px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 70px #17243a33;color:#233047"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">Подключение новой школы</h2><button class="soft" onclick="closeSchoolRequest()">✕</button></div><p class="small">Заявка поступит главному администратору mySCHOOL. Укажите рабочие контактные данные.</p><label>Название школы</label><input id="schoolReqName" maxlength="160" placeholder="Например, МАОУ СОШ № 10" style="width:100%;margin:6px 0 12px"><label>Город / населённый пункт</label><input id="schoolReqCity" maxlength="100" placeholder="Город" style="width:100%;margin:6px 0 12px"><label>ФИО заявителя</label><input id="schoolReqPerson" maxlength="120" placeholder="Фамилия, имя, отчество" style="width:100%;margin:6px 0 12px"><label>Контактная почта (необязательно)</label><input id="schoolReqEmail" type="text" inputmode="email" maxlength="180" placeholder="Можно оставить пустым" style="width:100%;margin:6px 0 12px"><label>Комментарий (необязательно)</label><textarea id="schoolReqNote" maxlength="700" rows="3" placeholder="Кратко расскажите о школе" style="width:100%;margin:6px 0 14px"></textarea><div class="small" style="margin-bottom:12px">После одобрения создаётся отдельное пространство. Данные учеников вашей школы не будут смешиваться с данными других школ.</div><button class="primary" style="width:100%" onclick="submitSchoolRequest()">Отправить заявку</button></div></div>
-<script nonce="csp_nonce" src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script>
+<script nonce="csp_nonce" src="https://unpkg.com/@vkid/sdk@2.6.1/dist-sdk/umd/index.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,signOut,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -729,27 +729,62 @@ window.toggleAuth=()=>{registerMode=!registerMode;$("authTitle").textContent=reg
 window.authAction=async()=>{err("");let email=$("email").value.trim(),pass=$("password").value,name=$("displayName").value.trim();try{if(registerMode){if(!name)throw Error("Введите имя.");let c=await createUserWithEmailAndPassword(auth,email,pass);await set(ref(db,"users/"+c.user.uid),{displayName:name,role:"pending",createdAt:Date.now()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){err(friendly(e))}};
 window.startVkLogin=()=>{
  const sdk=window.VKIDSDK;
- if(!sdk){err("Не удалось загрузить VK ID. Обновите страницу и попробуйте ещё раз.");return}
+ if(!sdk){err("Компонент VK ID не загрузился. Проверьте подключение к интернету и обновите страницу.");return}
+ if(window.vkLoginInProgress)return;
  try{
-  sdk.Config.init({app:54940506,redirectUrl:"https://rattower123.github.io/Myschool256/",responseMode:sdk.ConfigResponseMode.Callback,source:sdk.ConfigSource.LOWCODE,scope:""});
-  const container=$("vkOneTap");container.innerHTML="";
+  // OAuth 2.1 / PKCE: отдельные случайные state и code_verifier для каждой попытки входа.
+  const randomHex=bytes=>{const a=new Uint8Array(bytes);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("")};
+  const state=randomHex(24);
+  const codeVerifier=randomHex(32);
+  sdk.Config.init({
+   app:54940506,
+   redirectUrl:"https://rattower123.github.io/Myschool256/",
+   state,
+   codeVerifier,
+   responseMode:sdk.ConfigResponseMode.Callback,
+   source:sdk.ConfigSource.LOWCODE,
+   scope:""
+  });
+  const container=$("vkOneTap");
+  if(!container)throw Error("Не найден блок кнопки VK ID.");
+  container.innerHTML="";
+  err("");
   const oneTap=new sdk.OneTap();
   oneTap.render({container,showAlternativeLogin:true,styles:{borderRadius:12,width:295}})
-   .on(sdk.WidgetEvents.ERROR,error=>err("Ошибка VK ID: "+(error?.message||"не удалось начать вход")))
+   .on(sdk.WidgetEvents.ERROR,error=>{
+    const details=error?.error_description||error?.message||error?.error||"VK ID не смог открыть окно авторизации";
+    err("Ошибка VK ID: "+details);
+   })
    .on(sdk.OneTapInternalEvents.LOGIN_SUCCESS,async payload=>{
+    if(window.vkLoginInProgress)return;
+    window.vkLoginInProgress=true;
+    const button=document.querySelector('button[onclick="startVkLogin()"]');
+    if(button)button.disabled=true;
     try{
-     const data=await sdk.Auth.exchangeCode(payload.code,payload.device_id);
+     if(!payload?.code||!payload?.device_id)throw Error("VK ID не вернул код авторизации. Закройте окно и повторите вход.");
+     const data=await sdk.Auth.exchangeCode(payload.code,payload.device_id,codeVerifier);
      const accessToken=data?.access_token||data?.accessToken;
-     if(!accessToken)throw Error("VK ID не вернул токен доступа. Попробуйте ещё раз.");
+     if(!accessToken)throw Error("VK ID не вернул токен доступа.");
      const result=await loginWithVkCall({accessToken});
      if(result.data?.status==="authorized"&&result.data.customToken){
       await signInWithCustomToken(auth,result.data.customToken);
+     }else if(result.data?.status==="pending"||result.data?.status==="link_required"){
+      err("VK ID подтверждён. Заявка на привязку отправлена главному администратору.");
      }else{
-      err("Заявка на привязку VK ID отправлена. Дождитесь подтверждения главного администратора.");
+      throw Error("Сервер не подтвердил вход через VK ID. Код ответа: "+(result.data?.status||"неизвестен"));
      }
-    }catch(error){err("Не удалось завершить вход через VK ID: "+friendly(error))}
+    }catch(error){
+     const code=error?.code||"";
+     const message=error?.message||String(error);
+     if(code==="functions/internal")err("VK ID прошёл авторизацию, но сервер mySCHOOL не завершил вход. Проверьте Cloud Functions: loginWithVk. (functions/internal)");
+     else if(code==="functions/not-found")err("Не найдена серверная функция loginWithVk. Её нужно развернуть в Firebase.");
+     else err("Не удалось завершить вход через VK ID: "+message);
+    }finally{
+     window.vkLoginInProgress=false;
+     if(button)button.disabled=false;
+    }
    });
- }catch(error){err("Не удалось открыть VK ID: "+friendly(error))}
+ }catch(error){err("Не удалось открыть VK ID: "+(error?.message||friendly(error)))}
 };
 window.loadVkRequests=async()=>{
  if(profile?.role!=="admin"){toast("Только главный администратор может просматривать заявки");return}
@@ -1701,7 +1736,14 @@ window.logout=()=>signOut(auth);
 }
 </style>
 
-</body></html>
+
+<style id="vkid-login-fix-v108">
+/* VK ID SDK 2.6.1, OAuth 2.1 + PKCE */
+#vkOneTap{min-height:44px;display:flex;justify-content:center;align-items:center}
+#authView button[onclick="startVkLogin()"]:disabled{opacity:.6;cursor:wait}
+#authError{overflow-wrap:anywhere;line-height:1.45}
+</style>
+\n</body></html>
 
 
 <style id="public-start-white-background">
