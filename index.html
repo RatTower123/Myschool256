@@ -1713,3 +1713,14 @@ window.logout=()=>signOut(auth);
  };
 })();
 </script>
+
+<style id="journal-no-vertical-scroll">
+/* Журнал показывает полный список учеников без отдельной вертикальной прокрутки. */
+#page-journal .journal-mesh-table-wrap{
+  max-height:none!important;
+  height:auto!important;
+  overflow-x:auto!important;
+  overflow-y:visible!important;
+}
+#page-journal .journal-mesh-table{height:auto!important}
+</style>
