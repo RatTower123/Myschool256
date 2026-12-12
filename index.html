@@ -294,6 +294,32 @@ main{padding:27px 24px 24px;max-width:1260px}
   .journal-mesh-table-wrap{overflow-x:auto}
 }
 
+
+/* Размеры журнала по референсу ФГИС «Моя школа» */
+@media (min-width:900px){
+  body:has(#page-journal:not(.hidden)) main{max-width:1080px!important;padding-left:18px!important;padding-right:18px!important}
+  #page-journal .journal-mesh-panel{width:100%;max-width:990px!important;margin-left:auto;margin-right:auto}
+  #page-journal .journal-mesh-table-wrap{width:100%;max-height:62vh;overflow-x:auto;overflow-y:auto}
+  #page-journal .journal-mesh-table{width:988px;min-width:988px;max-width:988px;table-layout:fixed;font-size:11px}
+  #page-journal .journal-mesh-table th,
+  #page-journal .journal-mesh-table td{padding:2px 1px;min-width:0;overflow:hidden}
+  #page-journal .journal-mesh-table th:first-child,
+  #page-journal .journal-mesh-table td:first-child{width:218px;min-width:218px;max-width:218px;padding:4px 8px;text-align:left;white-space:nowrap;text-overflow:ellipsis}
+  #page-journal .journal-mesh-table .date-head,
+  #page-journal .journal-mesh-table .grade-cell{width:28px;min-width:28px;max-width:28px}
+  #page-journal .journal-mesh-table .average-cell{width:42px;min-width:42px;max-width:42px;padding-left:1px;padding-right:1px}
+  #page-journal .journal-mesh-table thead th{height:48px;font-size:9px}
+  #page-journal .journal-mesh-table .date-head strong{font-size:10px;line-height:1.1}
+  #page-journal .journal-mesh-table .date-head small{font-size:7px;margin-top:1px}
+  #page-journal .journal-mesh-table .grade-cell{height:29px;padding:1px 0}
+  #page-journal .journal-grade-btn{width:22px;min-width:22px;height:24px;padding:0;border-radius:4px;font-size:11px;line-height:1}
+  #page-journal .grade-cell-content{gap:0}
+}
+@media (max-width:899px){
+  #page-journal .journal-mesh-panel{max-width:100%}
+  #page-journal .journal-mesh-table-wrap{overflow-x:auto}
+}
+
 </style>\n
 <style id="public-start-page">
 .public-start{min-height:100vh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 78% 45%,#e7efff 0,transparent 38%),linear-gradient(135deg,#f8faff 0%,#eef3ff 55%,#fff8f1 100%);color:#18233a;font-family:"Segoe UI",Arial,sans-serif}
