@@ -58,7 +58,7 @@ exports.loginWithVk = onCall(async (request) => {
   const vk = await getVkUser(request.data?.accessToken);
   const bindingSnap = await firestore.collection("vkBindings").doc(vk.id).get();
 
-  if (!bindingSnap.exists()) {
+  if (!bindingSnap.exists) {
     const requestRef = firestore.collection("vkLinkRequests").doc(vk.id);
     const old = await requestRef.get();
     const oldData = old.data() || {};
