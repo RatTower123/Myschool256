@@ -228,10 +228,19 @@ exports.rejectSchoolRequest = onCall({ secrets: [ADMIN_UIDS] }, async (request) 
 
 // SPACE HOME: общие аккаунты Firebase Authentication проекта mySCHOOL.
 const SPACE_HOME_ROLES = ["dispatcher", "resident"];
-exports.getSpaceHomeProfile = onCall(async (request) => {
+exports.getSpaceHomeProfile = onCall({ secrets: [ADMIN_UIDS] }, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Сначала войдите через аккаунт mySCHOOL.");
-  const snap = await db.ref(`spaceHomeUsers/${request.auth.uid}`).get();
-  if (!snap.exists()) throw new HttpsError("permission-denied", "Для аккаунта ещё не назначена роль SPACE HOME. Обратитесь к администратору.");
+  const userRef = db.ref(`spaceHomeUsers/${request.auth.uid}`);
+  let snap = await userRef.get();
+  if (!snap.exists()) {
+    const allowed = (ADMIN_UIDS.value() || "").split(",").map(x => x.trim()).filter(Boolean);
+    if (!allowed.includes(request.auth.uid)) {
+      throw new HttpsError("permission-denied", "Для аккаунта ещё не назначена роль SPACE HOME. Обратитесь к администратору.");
+    }
+    const displayName = String(request.auth.token.name || request.auth.token.email || "Главный диспетчер").slice(0, 120);
+    await userRef.set({ displayName, role: "dispatcher", createdAt: Date.now(), source: "admin-bootstrap" });
+    snap = await userRef.get();
+  }
   return { uid: request.auth.uid, ...snap.val() };
 });
 
