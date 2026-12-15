@@ -868,7 +868,17 @@ renderStudents();renderJournal();renderRequests();renderEvents();fillStudents();
 function studentsTable(arr){if(!arr.length)return '<div class="empty">Список учеников пока пуст. Добавьте учеников в базе данных после согласования.</div>';return `<div class="tablewrap"><table><thead><tr><th>№</th><th>Фамилия, имя</th><th>Баллы</th><th>Статус</th></tr></thead><tbody>${arr.map((s,i)=>`<tr><td>${i+1}</td><td class="student">${esc(s.name)}</td><td>${scoreHtml(s)}</td><td><span class="pill ${state(score(s))[1]}">${state(score(s))[0]}</span></td></tr>`).join("")}</tbody></table></div>`}
 window.renderStudents=()=>{let q=($("studentSearch")?.value||"").toLowerCase();$("studentsTable").innerHTML=studentsTable(list(students).filter(s=>(s.name||"").toLowerCase().includes(q)))};
 function historyTable(arr){return `<div class="tablewrap"><table><thead><tr><th>Дата</th><th>Ученик</th><th>Причина</th><th>Изменение</th><th>Итог</th></tr></thead><tbody>${arr.map(h=>`<tr><td>${new Date(h.at||Date.now()).toLocaleDateString("ru-RU")}</td><td>${esc(h.studentName)}</td><td>${esc(h.reason)}</td><td><b>${h.delta>0?"+":""}${h.delta}</b></td><td>${h.score}/100</td></tr>`).join("")}</tbody></table></div>`}
-function renderJournal(){renderGradebook()}
+let journalRenderQueued=false;
+function renderJournal(){
+ const page=$("page-journal");
+ if(!page||page.classList.contains("hidden"))return;
+ if(journalRenderQueued)return;
+ journalRenderQueued=true;
+ requestAnimationFrame(()=>{
+  journalRenderQueued=false;
+  if(page.isConnected&&!page.classList.contains("hidden"))renderGradebook();
+ });
+}
 function renderRequests(){let arr=list(requests).filter(r=>profile.role==="admin"||r.createdBy===me.uid).sort((a,b)=>(b.at||0)-(a.at||0));$("requestsTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>Дата</th><th>Ученик</th><th>Описание</th><th>Изменение</th><th>Статус</th>${profile.role==="admin"?"<th>Решение</th>":""}</tr></thead><tbody>${arr.map(r=>`<tr><td>${new Date(r.at).toLocaleDateString("ru-RU")}</td><td>${esc(r.studentName)}</td><td><b>${esc(r.category)}</b><div class="small">${esc(r.reason)}</div><div class="small">Автор: ${esc(r.createdByName)}</div></td><td>${r.delta>0?"+":""}${r.delta}</td><td><span class="pill ${r.status==="approved"?"good":r.status==="rejected"?"low":"mid"}">${r.status==="approved"?"Подтверждена":r.status==="rejected"?"Отклонена":"На рассмотрении"}</span></td>${profile.role==="admin"&&r.status==="pending"?`<td><button class="green" onclick="decide('${r.id}',true)">Принять</button> <button class="danger" onclick="decide('${r.id}',false)">Отклонить</button></td>`:profile.role==="admin"?"<td>—</td>":""}</tr>`).join("")}</tbody></table></div>`:'<div class="empty">Заявок пока нет</div>'}
 function fillStudents(){$("reqStudent").innerHTML=list(students).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}
 window.openRequest=()=>{if(profile?.role==="student"){toast("Обратитесь к старосте для подачи заявки");return}$ ("requestModal").classList.remove("hidden");fillStudents()};window.closeRequest=()=>$("requestModal").classList.add("hidden");
@@ -1844,4 +1854,27 @@ window.logout=()=>signOut(auth);
   overflow-y:visible!important;
 }
 #page-journal .journal-mesh-table{height:auto!important}
+</style>
+
+<style id="journal-scroll-performance-fix-v110">
+/* Не создаём лишний вертикальный scroll-container вокруг таблицы на широких экранах. */
+@media (min-width: 701px){
+ #page-journal .journal-mesh-table-wrap{
+  overflow:visible!important;
+  max-height:none!important;
+  height:auto!important;
+  contain:layout style;
+ }
+}
+/* На узких экранах остаётся горизонтальная прокрутка дат, вертикальная — у страницы. */
+@media (max-width:700px){
+ #page-journal .journal-mesh-table-wrap{
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  max-height:none!important;
+  height:auto!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+ }
+}
 </style>
